@@ -17,7 +17,10 @@ banks/index.json           題庫清單，由 GitHub Actions 自動產生，不�
 audio/{base,enter,exit,levelup,lose(lost 也行),win,revenge,result}.mp3／.m4a／.mid   自訂音樂／音效（選用，使用者自己放；都有時優先 mp3 → m4a → mid；沒放就用原本的合成音或安靜。base 每次回到基地從頭播一遍（播完就安靜，進戰鬥後重置），enter 開戰、exit 撤退、lose 敗北、win 擊倒 BOSS、levelup 升級、revenge 進復仇戰（有放就取代 enter）、result 結算畫面（進戰果頁播一遍，等 win／lose 播完才接，按任何按鈕就停）；midi 用內建電子音色合成播放）
 .github/workflows/pages.yml  產生 banks/index.json 後部署 Pages
 gas/beishu-sync.gs         雲端紀錄的 Google Apps Script 備份（網頁不讀；改完要貼到試算表的 Apps Script 並更新部署）
-backup/                    舊的日文假名題庫備份，不會被讀取
+backup/                    退役題庫備份，播放器不讀（根目錄是舊的假名題庫）
+backup/exam1/              段考一題庫（2026-10-15 退役）
+backup/exam2/              段考二＋地理大洋洲題庫（2026-12-07 退役）
+backup/jp/                 日文「其它」題庫（2026-12-07 退役）
 jp-kana-*.json（根目錄）    舊版遺留檔，播放器不讀
 ```
 
