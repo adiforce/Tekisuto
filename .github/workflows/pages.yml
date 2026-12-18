@@ -33,7 +33,8 @@ jobs:
           for (const f of files.filter(f => f.endsWith(".json") && f !== "index.json").sort()) {
             try {
               const j = JSON.parse(fs.readFileSync("banks/" + f, "utf8"));
-              list.push({ file: f, id: j.id || "", title: j.title || f, subject: j.subject || "", count: (j.questions || []).length });
+              const refs = [...new Set((j.questions || []).map(q => q.ref).filter(Boolean))];
+              list.push({ file: f, id: j.id || "", title: j.title || f, subject: j.subject || "", count: (j.questions || []).length, refs });
             } catch (e) {
               list.push({ file: f, error: "JSON 格式錯誤" });
               console.log("::warning::" + f + " JSON 格式錯誤");

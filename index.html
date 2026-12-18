@@ -334,7 +334,8 @@ rt{font-size:.4em;font-weight:500;line-height:1;opacity:.75;letter-spacing:0;use
 body.nofuri rt{display:none}
 .icon.furi{font-family:inherit}
 .icon.furi.off{opacity:.45;text-decoration:line-through}
-.qref{font-size:12px;font-weight:700;opacity:.6;margin-top:6px}     /* 題目出處（參考…）：小小的、不搶題目 */
+.qref{font-size:12px;font-weight:700;opacity:.6;margin-top:6px}
+.qref a{color:inherit;text-decoration:underline dotted}     /* 出處連到 N3 文法小卡 */
 .rv .qref{margin:4px 0 0 38px}
 .opts{display:grid;gap:12px}
 .opt{appearance:none;width:100%;text-align:left;cursor:pointer;background:var(--paper);border:var(--bd);border-radius:6px;
@@ -731,7 +732,8 @@ const subName = s => (s || '').trim() || '未分類';
 const NO_COIN = new Set(['其它']);
 // 不給金幣的科目每場隨機出魔王：從有 BOSS 的正式科目抽一個（不含「錯題」和不給金幣的科目本身）
 const randomBossSub = () => pickOne(Object.keys(SUBJECTS).filter(k => k !== '錯題' && !NO_COIN.has(k)));
-const bankNoCoin = bid => { const b = db.banks[bid]; return !!b && NO_COIN.has((b.subject || '').trim()); };
+// 例外：N3 題庫（id 開頭 jp-n3-）照樣給金幣
+const bankNoCoin = bid => { const b = db.banks[bid]; return !!b && !/^jp-n3-/.test(bid) && NO_COIN.has((b.subject || '').trim()); };
 /* 科目篩選列：items 是科目名稱陣列，cur 是目前選的（'' = 全部） */
 function subChips(items, cur, act) {
   const cnt = {}; items.forEach(n => cnt[n] = (cnt[n] || 0) + 1);
@@ -1616,7 +1618,14 @@ function resolve(refs) {
 }
 const toRefs = items => items.map(it => ({ b: it.bid, q: it.q.id }));
 const isMulti = items => new Set(items.map(it => it.bid)).size > 1;
-const refTag = q => q.ref ? `<div class="qref">參考 ${esc(q.ref)}</div>` : '';
+// 穩紮穩打N3 的出處連到 N3 文法小卡那一張（另開分頁）
+const N3_CARD = 'https://adiforce.github.io/n3Bunbo/#';
+const refTag = q => {
+  if (!q.ref) return '';
+  const m = /^穩紮穩打N3\s*\d+-(\d+|K\d)\b/.exec(q.ref);
+  return m ? `<div class="qref">參考 <a href="${N3_CARD + m[1]}" target="_blank" rel="noopener">${esc(q.ref)} 📖</a></div>`
+    : `<div class="qref">參考 ${esc(q.ref)}</div>`;
+};
 const srcTag = it => `<span class="src" style="${subVars(it.sub)}">${esc(it.bt)}</span>`;
 const imgTag = q => q.image
   ? `<button class="qimg" data-act="zoom" data-src="${esc(q.image)}"><img src="${esc(q.image)}" alt="題目附圖" loading="lazy" onerror="this.parentNode.classList.add('broken')"></button>`
@@ -4127,7 +4136,11 @@ const bankUrl = new URLSearchParams(location.search).get('bank');
 if (bankUrl) {
   fetch(bankUrl, { cache: 'no-cache' })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(t => { const b = normalize(t); const existed = addBank(b); home(); toast((existed ? '已更新：' : '已載入：') + b.title); })
+    .then(t => {
+      const b = normalize(t); const existed = addBank(b); home(); toast((existed ? '已更新：' : '已載入：') + b.title);
+      try { history.replaceState(null, '', location.pathname); } catch (e) { }   // 拿掉 ?bank=，重新整理不會再載一次
+      setTimeout(() => ACT.jumpBank({ id: b.id }), 300);                         // 捲到這份題庫
+    })
     .catch(() => toast('題庫載入失敗，請確認檔案路徑'));
 }
 /* ===== 自動更新：每 5 分鐘（和切回來時）讀 banks/index.json，題庫有新增或更新就跳出提示條；戰鬥中、草稿紙開著先不跳。（index.html 換版提示已拿掉：常常沒換版也亂跳（疑似 GitHub Pages 各節點 ETag 不一致）） ===== */
