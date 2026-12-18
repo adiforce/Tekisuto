@@ -1714,6 +1714,7 @@ function home() {
     const frozen = (db.seen || {})[id] !== dayKey();
     const st = db.stats[id];
     const dn = st ? st.win || 0 : 0;   // 累積挑戰 BOSS 打贏次數（被打趴、撤退次數不在卡片上顯示，撤退看 lastBad 那行，明細在個人資料頁）
+    const nw = b.questions.filter(q => qLevel(id, q.id) === 1).length;   // 新題：任何模式都還沒答過（題目等級 1 級）
     const rb = runOf('boss', id), rw = runOf('wrong', id);
     h += `<section class="panel bank cp${frozen ? ' frozen' : thawed.has(id) && !iceBroke.has(id) ? ' thaw' : ''}" data-bid="${eid}" style="${subVars(b.subject)}">
       <div class="band"><b>${esc(b.subject || '題庫')}</b></div>
@@ -1721,7 +1722,7 @@ function home() {
       ${best ? `<div class="rankmark" aria-label="最佳評級">${esc(best)}</div>` : ''}
       <div class="body">
         <h2>${esc(b.title)}</h2>
-        <div class="meta">HP ${Math.min(b.questions.length, MAX_Q)}${b.questions.length > MAX_Q ? `（共 ${b.questions.length} 題）` : ''}　錯題 <b class="${w ? 'ng' : ''}">${w}</b>　平均 <b>${st && st.n ? Math.round(st.sum / st.n) : '—'}</b>　累積 <b>${dn}</b> 次</div>
+        <div class="meta">HP ${Math.min(b.questions.length, MAX_Q)}${b.questions.length > MAX_Q ? `（共 ${b.questions.length} 題）` : ''}　新題 <b>${nw}</b>　錯題 <b class="${w ? 'ng' : ''}">${w}</b>　平均 <b>${st && st.n ? Math.round(st.sum / st.n) : '—'}</b>　累積 <b>${dn}</b> 次</div>
         ${lastBad(st) ? `<div class="lastbad">${lastBad(st)}</div>` : ''}
         ${frozen ? '<div class="ice">今天還沒來過，快進去把牠融化！</div>' : ''}
         <div class="grid">
