@@ -77,7 +77,8 @@ jp-kana-*.json（根目錄）    舊版遺留檔，播放器不讀
 |---|---|
 | 科目：顏色、BOSS | `SUBJECTS` 表：顏色、BOSS 名、`kind`（點陣貓種類）、必殺技名 |
 | 等級 | `levelOf`、`TITLES`、招式名 `TIER_HIT`／`TIER_ULT` |
-| 勇者貓 | `Hero` 模組：依等級畫 48×48 點陣圖，`Hero.url(lv)` 回傳 dataURL。Lv30 小龍、Lv40 星空徽章、Lv50 白金貓，之後光環每級換色 |
+| 點陣畫筆 | `RAMP`（每種材質 5 階色票）＋`PixKit(格數)`：魔王貓、勇者貓、外框共用的畫圖函式（`blob` 立體橢圓、`poly`、`outline` 描邊、`shade` 接觸陰影），光源固定左上 |
+| 勇者貓 | `Hero` 模組：96×96 點陣，`gear(lv)` 決定裝備、`draw(lv)` 由後往前畫，`Hero.url(lv)` 回傳 dataURL。Lv30 小龍、Lv40 星空徽章、Lv50 白金貓；主色 Lv16 紫、Lv40 藍、Lv50 紅。勇者卡用 `heroCard(lv, {title, right, body, cls, attr})`，首頁、個人資料、圖鑑共用 |
 | 題庫格式檢查 | `normalize()`：所有題庫都會經過這裡，**新增題目欄位一定要在這裡保留**，不然會被丟掉。檔案最上面的 `PROMPT` 是匯入頁「複製出題指令」的內容（給 AI 出題用），**題庫格式或科目有變動時要一起改**，並確認範例還能被 `normalize()` 讀進去 |
 | 儲存 | `db` 物件存在 localStorage `beishu.v1` |
 | 個人資料 | `profile()`：各題庫挑戰 BOSS 的次數、平均、最高、最近 |
@@ -85,12 +86,12 @@ jp-kana-*.json（根目錄）    舊版遺留檔，播放器不讀
 | 魔王貓繪圖 | `CatArt` 模組（在 `Boss3D` 前面）：88×88 點陣，光源固定左上，`RAMP` 是每種毛色的 5 階色票。品種差異全在 `KIND`：頭身比例、耳朵 `ear`＝[位置, 寬, 高]、毛色花紋 `coat`／`bodyCoat`／`tailCoat`、配件 `acc`（頭上）／`hold`（手上）／`neck`（脖子）。`draw(kind, f, 服裝)` 畫一張；季節服裝在 `dress()`、表情在 `face()`。橘貓是照 JR 家的貓畫的（只剩一顆牙、鈴鐺、爪子長），改圖時要保留 |
 | 點陣 BOSS | `Boss3D` 模組（名字沿用舊版，現在是點陣）：three.js 舞台＋一張 `CatArt` 畫的貓貼圖，姿勢有 stand／puff（生氣）／ko，另有 `tired`（打完大招累癱約 2 秒，是疊加狀態不是姿勢）；特效有 `HIT_POOL`（普通攻擊依階級抽招）、`KIND_FX`（各科必殺技專屬特效），小圖示在 `ICONS` |
 | 魔王外框動態 | `stageFx(kind, delay)`：答對時給 `.stage` 加 `fx-hit1`／`fx-hit2`／`fx-ult`（CSS 動畫，大招延遲 700ms 對齊 3D 招式落下），ult 會插入 `.rg2`／`.rg3` 兩個衝擊波圈；`prefers-reduced-motion` 時關閉 |
-| 稱號外框 | `.me[data-fr=1..10]`：每 5 級一款（`frameOf(lv)`），純 CSS，`@property --fa` 讓高等級邊框轉動；首頁和個人資料的 `.me` 用 `frAttr(L.lv)` 帶上 |
+| 稱號外框 | `Frames` 模組：每 5 級一款（`frameOf(lv)`，名稱在 `FRAME_NAMES`），各有主題，用 `PixKit(64)` 畫成九宮格圖，開頁時注入 `<style>`：`--fimg` 外框、`--crest` 上緣徽章、`--fc`／`--fi` 主色（標題列、經驗條）、`--i-coin`／`--i-card` 小圖示。改樣式看 `BAND`（邊條）、`CORNER`（四角）、`CREST`（徽章）。CSS 在 `.me[data-fr]`；外框往外 22px，左右邊界要留。全是靜態圖，不要改回轉動漸層（耗電） |
 | 復仇嚴重度 | `SEV`／`sevOf(n)`：復仇區塊依錯題數每 10 題升一級（共 7 級，`data-sev` 0～6），CSS 在 `.bank.revenge[data-sev]`；區塊預設收合（只留嚴重度、HP、今天消滅數、開戰鈕），`revOpen` 展開才看到提示、每場題數、筆記／修練；越高越亮、越會脈動／抖動。復仇戰一場抽 `revSize()` 題（`db.revN` 選 10／20／30，錯題不夠就全打），`pickRevenge` 優先抽最久沒碰的（`db.wlast`）；`db.day` 記今天消滅題數和已領的降級獎勵；復仇戰打贏有通關獎勵 `revBonus(題數)`（打幾題就 +幾元，依實際抽到的題數，走 `result()` 的 `clear`）；開戰前記 `S.sev0`，`result()` 發現嚴重度降級就每級每天發一次刪去卡＋10 元；復仇戰（`S.sub === '錯題'`）作答時有「💡 查看提示」（`hintOf`／`useHint`）：顯示 `mnemonic`，沒有才顯示 `point`，兩個都沒有就不出按鈕；看過提示（`it.hinted`）答對照樣打 BOSS、算消滅，但 combo 從這題重新算、這題不給金幣（`gain = -2`） |
 | 稱號圖鑑 | `gallery()`（個人資料頁的「📖 稱號與造型圖鑑」）：11 張外框稱號卡（Lv1、5、10…50）＋`TITLES` 全部稱號格，沒達到的蓋黑影；新增稱號或外框時它會自動帶出來 |
 | 外觀（點陣 RPG） | 顏色和框線看檔案最上面 `:root`：`--line` 主要框線、`--soft` 次要框線、`--bg` 頁面底色。外框不用 border，用四個方向的 box-shadow 拼成像素缺角（`.panel` 3px、`.btn`／`.opt` 2px），改 `--line` 就能換框色；`--sh` 是給需要和其他陰影疊在一起時用的同款外框。數字字型 Jersey 10（中文自動用 Noto Sans TC），選像素字型要先確認 C／0、2／8、5／S 分得清楚。首頁題庫卡左邊是魔王 `.foe`（`foeUrl()`，結冰時在睡覺），按鈕集中在 `.acts` 一排。勇者卡背景是 `Sky.land()` 當季風景 |
 | 沒有聲音 | 2026-12-24 起音效、音樂、音量鈕和 `audio/` 全部移除，只留震動；要找回來看 git 歷史 |
-| 省電 | `Calm`：8 秒沒碰畫面就給 `<html>` 加 `calm`，CSS 把一直循環的裝飾動畫（`.sky`、稱號外框、復仇卡、場景雲、小魔王 zZz）暫停，一碰就恢復；新的循環動畫要記得加進那條 `html.calm :is(...)`。`Boss3D` 的 `loop()` 節流：有招式／特效約 30 格、平常約 20 格、calm 約 10 格，pixelRatio 上限 1.5。天氣飄落用 `translate`＋`cqh`（`.sky` 是 size container），不要再用 `top` 做動畫。小魔王站著／睡覺時每 0.1 秒更新一次，不用 rAF。會整塊重畫的循環動畫（外框 `frspin`／`frglow`／`frsweep`、復仇 `sevpulse`／`sevstripe`）一律用 `steps()`，一秒只變幾次，不要改回 linear／ease |
+| 省電 | `Calm`：8 秒沒碰畫面就給 `<html>` 加 `calm`，CSS 把一直循環的裝飾動畫（`.sky`、稱號外框、復仇卡、場景雲、小魔王 zZz）暫停，一碰就恢復；新的循環動畫要記得加進那條 `html.calm :is(...)`。`Boss3D` 的 `loop()` 節流：有招式／特效約 30 格、平常約 20 格、calm 約 10 格，pixelRatio 上限 1.5。天氣飄落用 `translate`＋`cqh`（`.sky` 是 size container），不要再用 `top` 做動畫。小魔王站著／睡覺時每 0.1 秒更新一次，不用 rAF。會整塊重畫的循環動畫（外框 `frsweep`／`crglint`、復仇 `sevpulse`／`sevstripe`）一律用 `steps()`，一秒只變幾次，不要改回 linear／ease |
 | 自動更新 | 主程式 IIFE 最後面（要在裡面才讀得到 `S`）。index.html 換版提示（`#upd`）已拿掉，常常沒換版也亂跳（疑似 GitHub Pages 各節點 ETag 不一致）；網頁更新靠重新整理。題庫：`checkBanks()` 每 5 分鐘（省電）讀 `banks/index.json`，`updated` 變了就用 `ghFetch()` 重抓整份線上題庫，有新題庫或有更新就跳 `#updb` 提示條（「去看看」→ 匯入頁、「稍後」→ 同一批內容不再跳（記在 localStorage `beishu.updDis`，重新整理也不會再跳，有新內容才會再跳；8 秒沒按會自己收起來，也算稍後）；匯入完自動收起；本機沒有任何題庫時不跳） |
 | 假名 | `FURI`／`plain()`／`fmt()`（在「工具」區塊）：`{漢字|かな}` → `<ruby>`。戰鬥頂列（✏️ 旁）和修練頂列的「あ」按鈕（`furiBtn`，只有題目帶假名時才出現）切換 `db.noFuri`，靠 `body.nofuri rt{display:none}` 藏起來，不用重畫；`rt` 字級 .4em。只存這台裝置，不進雲端 |
 | 草稿紙 | `Pad` 模組：全螢幕空白畫布（canvas＋指標事件），作答時在上方顯示題目、附圖、選項。入口是戰鬥頂列的 ✏️（首頁的按鈕已拿掉，`ACT.padOpen` 還在）。筆畫只存在記憶體，換題或換場戰鬥就清空；用過 Apple Pencil 後手指觸碰不畫（防手掌誤觸）；草稿紙內文字一律不可選取，並擋掉 selectstart／contextmenu、有選取就清掉（iPad 長按會跳出全選並吃掉下一次點擊） |
