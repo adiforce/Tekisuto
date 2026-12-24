@@ -17,7 +17,6 @@ favicon.ico／icon-192.png／apple-touch-icon.png  網站 icon，用勇者貓 Lv
 banks/*.json               題庫，一個單元一個檔，檔名＝id
 banks/img/*.jpg            附圖題的圖片，檔名 {題庫id}-{英文短名}.jpg
 banks/index.json           題庫清單，由 GitHub Actions 自動產生，不要手動建或提交
-audio/{base,enter,exit,levelup,lose(lost 也行),win,revenge,result}.mp3／.m4a／.mid   自訂音樂／音效（選用，使用者自己放；都有時優先 mp3 → m4a → mid；沒放就用原本的合成音或安靜。base 每次回到基地從頭播一遍（播完就安靜，進戰鬥後重置），enter 開戰、exit 撤退、lose 敗北、win 擊倒 BOSS、levelup 升級、revenge 進復仇戰（有放就取代 enter）、result 結算畫面（進戰果頁播一遍，等 win／lose 播完才接，按任何按鈕就停）；midi 用內建電子音色合成播放）
 .github/workflows/pages.yml  產生 banks/index.json 後部署 Pages
 gas/beishu-sync.gs         雲端紀錄的 Google Apps Script 備份（網頁不讀；改完要貼到試算表的 Apps Script 並更新部署）
 backup/                    退役題庫備份，播放器不讀（根目錄是舊的假名題庫）
@@ -92,20 +91,20 @@ STRUCTURE.md               本檔：給新開的聊天室先讀的地圖
 | 稱號外框 | `.me[data-fr=1..10]`：每 5 級一款（`frameOf(lv)`），純 CSS，`@property --fa` 讓高等級邊框轉動；首頁和個人資料的 `.me` 用 `frAttr(L.lv)` 帶上 |
 | 復仇嚴重度 | `SEV`／`sevOf(n)`：復仇區塊依錯題數每 10 題升一級（共 7 級，`data-sev` 0～6），CSS 在 `.bank.revenge[data-sev]`；區塊預設收合（只留嚴重度、HP、今天消滅數、開戰鈕），`revOpen` 展開才看到提示、每場題數、筆記／修練；越高越亮、越會脈動／抖動。復仇戰一場抽 `revSize()` 題（`db.revN` 選 10／20／30，錯題不夠就全打），`pickRevenge` 優先抽最久沒碰的（`db.wlast`）；`db.day` 記今天消滅題數和已領的降級獎勵；復仇戰打贏有通關獎勵 `revBonus(題數)`（打幾題就 +幾元，依實際抽到的題數，走 `result()` 的 `clear`）；開戰前記 `S.sev0`，`result()` 發現嚴重度降級就每級每天發一次刪去卡＋10 元 |
 | 稱號圖鑑 | `gallery()`（個人資料頁的「📖 稱號與造型圖鑑」）：11 張外框稱號卡（Lv1、5、10…50）＋`TITLES` 全部稱號格，沒達到的蓋黑影；新增稱號或外框時它會自動帶出來 |
-| 音量 | `db.vol`（l／m／s）＋ `outNode()` 總音量 gain，所有聲音都經過它；首頁 🔊 按鈕輪流切 大→中→小→靜音 |
-| 省電 | `Calm`（在音效前面）：8 秒沒碰畫面就給 `<html>` 加 `calm`，CSS 把一直循環的裝飾動畫（`.sky`、稱號外框、結冰、復仇卡、場景雲、小魔王 zZz）暫停，一碰就恢復；新的循環動畫要記得加進那條 `html.calm :is(...)`。音效引擎 `audioWake(秒)`／`audioNap()`：每次出聲叫醒，播完多留 4 秒就 `suspend()`，`Music` 還有音樂在播（`audioBusy`）就不睡。`Boss3D` 的 `loop()` 節流：有招式／特效約 30 格、平常約 20 格、calm 約 10 格，pixelRatio 上限 1.5。天氣飄落用 `translate`＋`cqh`（`.sky` 是 size container），不要再用 `top` 做動畫。小魔王站著／睡覺時每 0.1 秒更新一次，不用 rAF。會整塊重畫的循環動畫（外框 `frspin`／`frglow`／`frsweep`、結冰 `iceSweep`、復仇 `sevpulse`／`sevstripe`）一律用 `steps()`，一秒只變幾次，不要改回 linear／ease |
+| 外觀（點陣 RPG） | 顏色和框線看檔案最上面 `:root`：`--line` 主要框線、`--soft` 次要框線、`--bg` 頁面底色。外框不用 border，用四個方向的 box-shadow 拼成像素缺角（`.panel` 3px、`.btn`／`.opt` 2px），改 `--line` 就能換框色；`--sh` 是給需要和其他陰影疊在一起時用的同款外框。數字字型 Jersey 10（中文自動用 Noto Sans TC），選像素字型要先確認 C／0、2／8、5／S 分得清楚。首頁題庫卡左邊是魔王 `.foe`（`foeUrl()`，結冰時在睡覺），按鈕集中在 `.acts` 一排。勇者卡背景是 `Sky.land()` 當季風景 |
+| 沒有聲音 | 2026-12-24 起音效、音樂、音量鈕和 `audio/` 全部移除，只留震動；要找回來看 git 歷史 |
+| 省電 | `Calm`：8 秒沒碰畫面就給 `<html>` 加 `calm`，CSS 把一直循環的裝飾動畫（`.sky`、稱號外框、復仇卡、場景雲、小魔王 zZz）暫停，一碰就恢復；新的循環動畫要記得加進那條 `html.calm :is(...)`。`Boss3D` 的 `loop()` 節流：有招式／特效約 30 格、平常約 20 格、calm 約 10 格，pixelRatio 上限 1.5。天氣飄落用 `translate`＋`cqh`（`.sky` 是 size container），不要再用 `top` 做動畫。小魔王站著／睡覺時每 0.1 秒更新一次，不用 rAF。會整塊重畫的循環動畫（外框 `frspin`／`frglow`／`frsweep`、復仇 `sevpulse`／`sevstripe`）一律用 `steps()`，一秒只變幾次，不要改回 linear／ease |
 | 自動更新 | 主程式 IIFE 最後面（要在裡面才讀得到 `S`）。index.html 換版提示（`#upd`）已拿掉，常常沒換版也亂跳（疑似 GitHub Pages 各節點 ETag 不一致）；網頁更新靠重新整理。題庫：`checkBanks()` 每 5 分鐘（省電）讀 `banks/index.json`，`updated` 變了就用 `ghFetch()` 重抓整份線上題庫，有新題庫或有更新就跳 `#updb` 提示條（「去看看」→ 匯入頁、「稍後」→ 同一批內容不再跳（記在 localStorage `beishu.updDis`，重新整理也不會再跳，有新內容才會再跳；8 秒沒按會自己收起來，也算稍後）；匯入完自動收起；本機沒有任何題庫時不跳） |
-| 自訂音樂 | **目前 base／result／revenge 三首長的背景音樂已關掉**（`MUSIC_OFF`：不載入、不播，檔案還在 `audio/`，要開回來就從 `MUSIC_OFF` 拿掉名字；進關、退出、勝利、敗北、升級、復活的短音效照舊）。`MUSIC_SLOTS`＋`Music` 模組：每個位置先找 .mp3、再 .m4a、再 .mid（`parseMidi`／`playMidi`／`loopMidi`）。`Music.shot(名)` 一次性播放，有檔案回傳 true；`Music.base(true/false)` 控制基地音樂（只播一遍）、`Music.result(true)` 結算音樂（`base()` 會順便把它停掉）；第一次點畫面才載入。新增位置：加進 `MUSIC_SLOTS` 並在對應事件呼叫 |
 | 假名 | `FURI`／`plain()`／`fmt()`（在「工具」區塊）：`{漢字|かな}` → `<ruby>`。戰鬥頂列（✏️ 旁）和修練頂列的「あ」按鈕（`furiBtn`，只有題目帶假名時才出現）切換 `db.noFuri`，靠 `body.nofuri rt{display:none}` 藏起來，不用重畫；`rt` 字級 .4em。只存這台裝置，不進雲端 |
 | 草稿紙 | `Pad` 模組：全螢幕空白畫布（canvas＋指標事件），作答時在上方顯示題目、附圖、選項。入口是戰鬥頂列的 ✏️（首頁的按鈕已拿掉，`ACT.padOpen` 還在）。筆畫只存在記憶體，換題或換場戰鬥就清空；用過 Apple Pencil 後手指觸碰不畫（防手掌誤觸）；草稿紙內文字一律不可選取，並擋掉 selectstart／contextmenu、有選取就清掉（iPad 長按會跳出全選並吃掉下一次點擊） |
-| 季節與天氣 | `Sky` 模組（在 `Scene` 前面）：季節依月份（3–5 春、6–8 夏、9–11 秋、12–2 冬），天氣向 Open-Meteo（免金鑰、台北座標、快取 30 分鐘 `beishu.wx`）抓，抓不到就只有季節；`Sky.html('home'｜'stage')` 疊在首頁（固定整頁）和魔王背景（`Scene.html` 裡）上：色調＋飄落特效（春櫻花瓣（clip-path 缺口）、秋楓葉、冬雪、雨、雷雨閃光、雲、霧、夏天陽光＋熱浪（`.heat`，往上飄的晃動亮帶）、夜晚變暗），不吃點擊，減少動態時只留色調；首頁最上面一列左邊 `.wxchip` 顯示季節與天氣（右邊是 💾、🔊）；`Sky.outfit()` 決定魔王服裝（`drawCat` 最後的 `outfit()`：春別花、夏墨鏡（大太陽＝晴天白天且夏天或 ≥28°C → 戴在眼睛上；陰天或生氣時推到額頭；下雨不戴）、秋橘圍巾、冬藍白圍巾＋耳罩、下雨撐傘；倒下不穿），`Boss3D.sprite` 快取 key 含 `Sky.outfitKey()`。預覽：網址加 `?season=sp\|su\|au\|wi`、`?wx=clear\|cloud\|rain\|storm\|snow\|fog`、`?night=1` |
+| 季節與天氣 | `Sky` 模組（在 `Scene` 前面）：季節依月份（3–5 春、6–8 夏、9–11 秋、12–2 冬），天氣向 Open-Meteo（免金鑰、台北座標、快取 30 分鐘 `beishu.wx`）抓，抓不到就只有季節；頁面底色由 `<html data-sea>` 決定，**首頁不蓋整頁色罩**（以前冬天、陰天、晚上會讓整頁變暗）；`Sky.html('home'｜'stage')` 放在首頁（卡片後面，只有飄落物）和魔王背景（`Scene.html` 裡）上：色調＋飄落特效（春櫻花瓣（clip-path 缺口）、秋楓葉、冬雪、雨、雷雨閃光、雲、霧、夏天陽光＋熱浪（`.heat`，往上飄的晃動亮帶）、夜晚變暗），不吃點擊，減少動態時只留色調；首頁最上面一列左邊 `.wxchip` 顯示季節與天氣（右邊是 💾、🔊）；`Sky.outfit()` 決定魔王服裝（`drawCat` 最後的 `outfit()`：春別花、夏墨鏡（大太陽＝晴天白天且夏天或 ≥28°C → 戴在眼睛上；陰天或生氣時推到額頭；下雨不戴）、秋橘圍巾、冬藍白圍巾＋耳罩、下雨撐傘；倒下不穿），`Boss3D.sprite` 快取 key 含 `Sky.outfitKey()`。預覽：網址加 `?season=sp\|su\|au\|wi`、`?wx=clear\|cloud\|rain\|storm\|snow\|fog`、`?night=1` |
 | 魔王背景 | `Scene` 模組：依科目 kind 用 SVG 方塊拼 96×56 的點陣場景，貼在 three.js 舞台後面，新增科目時要在 `D` 裡補一個 kind |
 | 戰鬥 | `startQuiz` → `renderQ` → `pick` → `next` → `result`；一場最多 `MAX_Q`（10）題，超過就抽，重新挑戰時從整份重抽：挑戰 BOSS（有 `recordBid`）依題目等級抽（`pickByLevel`，見 db 欄位 `qlv`），錯題再戰、復仇戰維持隨機／最久沒碰優先 |
 | 事件 | `ACT` 物件：`data-act="xxx"` 的按鈕點下去會呼叫 `ACT.xxx(dataset, el)` |
 
 ### db 欄位
 
-`banks, order, wrong, last, best, exp, kills, sound, coins, qwin, qlv, cards, revives, stats, wd, seen`，另有 `subHome`、`subGh` 是篩選狀態。
+`banks, order, wrong, last, best, exp, kills, coins, qwin, qlv, cards, revives, stats, wd, seen`，另有 `subHome`、`subGh` 是篩選狀態。
 
 - `qlv['題庫id|題目id'] = [等級, 時間]`：題目等級，每次作答（任何模式）在 `pick()` 用 `setQLevel()` 更新。1 級沒答過（沒紀錄）、2 級最近一次答錯、3 級答對但慢、4 級答對且快（看過提示算慢）。「快」＝作答秒數 ≥ 1 且 ≤ 題幹字數（`plain()` 後）× 0.2 + 2；計時從 `renderQ()` 開始、只算頁面在前景的時間（`S.tAcc`／`S.tStart`，visibilitychange 暫停），單題封頂 `LV_MAXSEC`（30 秒）。沒有 `qlv` 紀錄的舊資料由 `qLevel()` 推：在錯題裡算 2 級、`qwin` > 0 算 3 級、其餘 1 級。挑戰 BOSS 抽題比例 `LV_RATIO`＝1 級 65%／2 級 20%／3 級 10%／4 級 5%（`pickByLevel(all, n)`，名額小數用餘數大的先拿、餘數相同隨機，所以 10 題時 1 級平均 6.5 題、4 級平均 0.5 題），某級不夠依 1→2→3→4 補。冷卻：剛答錯的題（`db.cool[key]`＝答錯當下的 `db.bseq`，挑戰場次序號，每開一場挑戰 +1）下一場挑戰先不抽，隔一場再出現，不夠 10 題才補回來；`cool`／`bseq` 只存這台裝置，不進 `PROG`。`qlv` 在 `PROG`、`mergeProg`（同 key 取時間新的）、`remapIds`（換 id）都有處理。
 
@@ -155,47 +154,45 @@ python3 -m http.server 8765        # 在 repo 根目錄
 
 | 約第幾行 | 區塊 |
 |---|---|
-| 39 | 共用元件 |
-| 73 | 首頁 |
-| 226 | 戰鬥 |
-| 374 | 戰果 |
-| 412 | 作戰筆記 |
-| 425 | 修練 |
-| 443 | 附圖 |
-| 477 | 匯入 |
-| 493 | 浮層 |
-| 503 | 小魔王 |
-| 561 | 出題指令 |
-| 594 | 示範題庫 |
-| 616 | 科目 |
-| 650 | 等級 |
-| 669 | 勇者貓 |
-| 908 | 工具 |
-| 945 | 音效 |
-| 1131 | 自訂音樂／音效 |
-| 1251 | 題庫格式檢查 |
-| 1294 | 儲存 |
-| 1409 | 金幣 |
-| 1420 | 題目清單 |
-| 1445 | 復仇戰嚴重度 |
-| 1458 | 基地 |
-| 1537 | 匯入 |
-| 1578 | 從 GitHub 匯入 |
-| 1638 | 個人資料 |
-| 1682 | 雲端紀錄 |
-| 1923 | 魔王背景 |
-| 1994 | 點陣 BOSS |
-| 2785 | 戰鬥 |
-| 3083 | 金幣提領 |
-| 3110 | 稱號與造型圖鑑 |
-| 3142 | 作戰筆記 |
-| 3168 | 修練 |
-| 3229 | 草稿紙 |
-| 3320 | 事件 |
-| 3415 | 破冰 |
-| 3499 | 小魔王 |
-| 3675 | 啟動 |
-| 3699 | 自動更新 |
+| 42 | 共用元件 |
+| 92 | 首頁 |
+| 329 | 戰鬥 |
+| 487 | 戰果 |
+| 524 | 作戰筆記 |
+| 537 | 修練 |
+| 555 | 附圖 |
+| 589 | 匯入 |
+| 606 | 浮層 |
+| 616 | 小魔王 |
+| 678 | 出題指令 |
+| 712 | 示範題庫 |
+| 734 | 科目 |
+| 779 | 等級 |
+| 798 | 勇者貓 |
+| 1037 | 工具 |
+| 1088 | 題庫格式檢查 |
+| 1131 | 儲存 |
+| 1256 | 金幣 |
+| 1303 | 題目清單 |
+| 1335 | 復仇戰嚴重度 |
+| 1348 | 基地 |
+| 1455 | 匯入 |
+| 1496 | 從 GitHub 匯入 |
+| 1564 | 個人資料 |
+| 1630 | 雲端紀錄 |
+| 1955 | 魔王背景 |
+| 2026 | 點陣 BOSS |
+| 2855 | 戰鬥 |
+| 3214 | 金幣提領 |
+| 3241 | 稱號與造型圖鑑 |
+| 3273 | 作戰筆記 |
+| 3304 | 修練 |
+| 3365 | 草稿紙 |
+| 3456 | 事件 |
+| 3560 | 破冰 |
+| 3639 | 小魔王 |
+| 3817 | 啟動 |
+| 3848 | 自動更新 |
 
 ## 新聊天室的建議流程
 

@@ -11,24 +11,27 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme: light;
-  --ink:#000; --paper:#fff; --dot:rgba(0,0,0,.07); --sub:#555;
-  --hit:#FFD400; --hurt:#FF2E2E; --ok:#14A44D;
+  --ink:#1E2440; --paper:#fff; --bg:#EAF2FC; --line:#343C66; --soft:#A3ADCB; --sub:#59617F;   /* line 主要框線、soft 次要框線、bg 頁面底色（依季節，見 html[data-sea]） */
+  --hit:#FFD84A; --hurt:#D92D3A; --ok:#16834A;
   --c:#3A3A3A; --c-ink:#fff;          /* 目前科目色，由 JS 依科目覆寫 */
-  --bd:3px solid var(--ink); --sh:5px 5px 0 var(--ink);
-  --display:"Bangers","Noto Sans TC",Impact,sans-serif;
+  --bd:2px solid var(--line);
+  --sh:0 -3px 0 var(--line),0 3px 0 var(--line),-3px 0 0 var(--line),3px 0 0 var(--line);   /* 像素缺角外框：四個方向各推一格、不補四個角 */
+  --display:"Jersey 10","Noto Sans TC",Impact,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--paper);color:var(--ink)}
+html,body{margin:0;color:var(--ink)}
+html{background:var(--bg)}
+/* 季節底色：直接換頁面底色，不要再用半透明色罩蓋住整頁（字和按鈕會一起變暗） */
+html[data-sea="sp"]{--bg:#FBEAF1}html[data-sea="su"]{--bg:#E3F5F3}html[data-sea="au"]{--bg:#F9E8D3}html[data-sea="wi"]{--bg:#E6F1FD}
 body{
   font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
   font-size:17px;line-height:1.65;font-weight:500;
-  background-image:radial-gradient(var(--dot) 1.1px,transparent 1.4px);background-size:9px 9px;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  overflow-x:hidden;
+  overflow-x:hidden;font-synthesis-weight:none;
 }
 #app{max-width:720px;margin:0 auto;padding:10px 16px 56px}
 p{margin:.4em 0}
@@ -37,59 +40,58 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--hit);outline-offset:2px}
 
 /* ===== 共用元件 ===== */
-.panel{background:var(--paper);border:var(--bd);border-radius:6px;box-shadow:var(--sh)}
+.panel{background:var(--paper);border:0;border-radius:0;box-shadow:0 -3px 0 var(--line),0 3px 0 var(--line),-3px 0 0 var(--line),3px 0 0 var(--line)}
 .btn{
-  appearance:none;border:var(--bd);background:var(--paper);border-radius:6px;box-shadow:4px 4px 0 var(--ink);
-  font-size:16px;font-weight:900;padding:11px 12px;min-height:50px;cursor:pointer;
+  appearance:none;border:0;border-radius:0;background:var(--paper);box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line),inset 0 -4px 0 rgba(30,36,64,.09);
+  font-size:16px;font-weight:700;padding:10px 12px 12px;min-height:48px;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;line-height:1.3;
-  transition:transform .06s,box-shadow .06s;
 }
-.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-.btn.go{background:var(--c);color:var(--c-ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}
+.btn.go{background:var(--c);color:var(--c-ink);font-weight:900;box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line),inset 0 -4px 0 rgba(0,0,0,.22),inset 0 3px 0 rgba(255,255,255,.28)}
 .btn.hot{background:var(--hit)}
-.btn:disabled{opacity:.35;pointer-events:none;box-shadow:none}
+.btn:disabled{opacity:1;color:#8790AE;--line:#C3CADF;pointer-events:none;box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}
 .btn.wide{width:100%}
-.btn.sm{min-height:40px;padding:6px 12px;font-size:15px;box-shadow:3px 3px 0 var(--ink)}
+.btn.sm{min-height:42px;padding:6px 12px 8px;font-size:15px}
 .btn.danger{color:var(--hurt)}
-.icon{appearance:none;border:var(--bd);background:var(--paper);border-radius:50%;width:42px;height:42px;font-size:19px;font-weight:900;cursor:pointer;flex:none;display:grid;place-items:center;box-shadow:2px 2px 0 var(--ink)}
-.icon:active{transform:translate(2px,2px);box-shadow:none}
+.icon{appearance:none;border:0;border-radius:0;background:var(--paper);width:42px;height:42px;font-size:18px;font-weight:900;cursor:pointer;flex:none;display:grid;place-items:center;box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line),inset 0 -3px 0 rgba(30,36,64,.09)}
+.icon:active{transform:translateY(2px);box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .grid.three{grid-template-columns:1fr 1fr 1fr}
 .span2{grid-column:1/-1}
-.tag{display:inline-block;font-size:13px;font-weight:900;padding:1px 10px;border:2px solid var(--ink);background:var(--c);color:var(--c-ink);transform:skew(-10deg)}
-.tag>span{display:inline-block;transform:skew(10deg)}
+.tag{display:inline-block;font-size:13px;font-weight:900;padding:1px 10px;border:2px solid var(--line);background:var(--c);color:var(--c-ink);}
+.tag>span{display:inline-block;}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
-.chip{appearance:none;flex:none;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:900;cursor:pointer;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.chip{appearance:none;flex:none;border:0;border-radius:0;background:var(--paper);color:var(--ink);padding:6px 14px 8px;min-height:40px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line);white-space:nowrap}
 .chip small{font-size:12px;opacity:.7;margin-left:4px}
 .chip.on{background:var(--c);color:var(--c-ink)}
-.chip:active{transform:translate(2px,2px);box-shadow:none}
+.chip:active{transform:translateY(2px)}
 .chip:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .chips.mini{margin:0 0 12px;gap:6px}
-.chips.mini .chip{padding:3px 10px;font-size:13px;box-shadow:1px 1px 0 var(--ink)}
+.chips.mini .chip{padding:3px 10px;font-size:13px;min-height:34px}
 /* 基地分類：右上角題庫數角標＋點了跳出的題庫清單 */
-.chips.home{margin-top:16px;gap:12px 10px}
+.chips.home{margin:22px 0 18px;gap:14px 12px}
 .chips.home .chip{position:relative}
-.chip .badge{position:absolute;top:-9px;right:-8px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:#FF2E2E;color:#fff;font:900 11px/16px system-ui,sans-serif;text-align:center;font-style:normal}
-.subdd{position:relative;z-index:5;margin:4px 0 12px;padding:4px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);max-height:52vh;overflow:auto}
+.chip .badge{position:absolute;top:-9px;right:-8px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border:2px solid var(--line);border-radius:0;background:var(--hurt);color:#fff;font:900 11px/16px system-ui,sans-serif;text-align:center;font-style:normal}
+.subdd{position:relative;z-index:5;margin:4px 0 12px;padding:4px;border:2px solid var(--line);background:var(--paper);max-height:52vh;overflow:auto}
 .subdd button{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;border-bottom:1px dashed rgba(0,0,0,.2);background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:900;text-align:left;cursor:pointer}
 .subdd button:last-child{border-bottom:0}
 .subdd button:active{background:rgba(0,0,0,.06)}
-.subdd .dot{flex:none;width:10px;height:10px;border:2px solid var(--ink);border-radius:50%;background:var(--c)}
+.subdd .dot{flex:none;width:10px;height:10px;background:var(--c)}
 .subdd .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .subdd small{flex:none;font-size:12px;color:var(--sub)}
 .bank.flash{animation:bkflash .5s steps(2) 3}
 @keyframes bkflash{50%{outline:4px solid #FFD400;outline-offset:3px}}
 /* 打到一半的場次：基地最上面的接續提示 */
-.resume{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;padding:8px 10px;border:2px solid var(--ink);border-radius:6px;background:#FFF4CC;box-shadow:3px 3px 0 var(--ink)}
+.resume{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:8px 10px;background:#FFF6D2;box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}
 .resume .t{flex:1;min-width:0;font-size:14px;font-weight:900}
-.resume .btn{min-height:38px;padding:4px 12px;font-size:15px;box-shadow:2px 2px 0 var(--ink)}
+.resume .btn{min-height:42px;padding:4px 12px 6px;font-size:15px}
 
 header.top{display:flex;align-items:center;gap:10px;margin:6px 0 16px;min-height:46px}
 header.top h1{margin:0;flex:1;font-size:18px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ===== 首頁 ===== */
 .logo{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
-.logo h1{margin:0;flex:1;font-size:40px;line-height:1;font-weight:900;letter-spacing:.02em;transform:skew(-8deg);
+.logo h1{margin:0;flex:1;font-size:40px;line-height:1;font-weight:900;letter-spacing:.02em;
   color:var(--paper);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;
   text-shadow:4px 4px 0 var(--ink)}
 .logo h1 small{display:block;font-size:14px;letter-spacing:.3em;color:var(--ink);-webkit-text-stroke:0;text-shadow:none;margin-bottom:6px}
@@ -103,7 +105,7 @@ header.top h1{margin:0;flex:1;font-size:18px;font-weight:900;white-space:nowrap;
 @keyframes frspin{to{--fa:360deg}}
 @keyframes frglow{50%{filter:brightness(1.3) saturate(1.25)}}
 @keyframes frsweep{from{background-position:130% 0}to{background-position:-30% 0}}
-.me[data-fr]{position:relative;margin-left:10px;margin-right:10px}
+.me[data-fr]{position:relative;margin:24px 12px 30px}
 .me[data-fr]::before,.me[data-fr]::after{content:"";position:absolute;pointer-events:none}
 .me[data-fr]::before{animation:var(--an,none);inset:-12px;border:9px solid transparent;border-image:var(--fb) 1;
   box-shadow:0 0 0 2px #000,0 0 0 4px var(--c1),0 0 0 6px #000,inset 0 0 0 2px #000,inset 0 0 0 4px var(--c1),inset 0 0 0 6px #000,var(--fg)}
@@ -124,7 +126,7 @@ header.top h1{margin:0;flex:1;font-size:18px;font-weight:900;white-space:nowrap;
 .me[data-fr="8"],.me[data-fr="9"],.me[data-fr="10"]{background-color:var(--hit);background-image:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.6) 50%,transparent 58%);background-size:260% 100%;background-repeat:no-repeat;animation:frsweep 3.6s steps(18) infinite}
 .me .go-prof{position:absolute;right:10px;top:8px;font-size:13px;font-weight:900}
 .gal-btn{margin:0 0 14px}
-.gal-card{margin-top:30px;margin-bottom:34px}
+.gal-card,.gal-card.me[data-fr]{margin-top:30px;margin-bottom:60px}
 .gal-card.locked{filter:grayscale(1) brightness(.85)}
 .gal-card.locked .hero{filter:brightness(0);opacity:.35}
 .gal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
@@ -136,44 +138,55 @@ header.top h1{margin:0;flex:1;font-size:18px;font-weight:900;white-space:nowrap;
 .gal-t.now{background:var(--hit)}
 .prof-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 18px}
 .prof-sum div{border:var(--bd);background:var(--paper);padding:8px 4px;text-align:center}
-.prof-sum b{display:block;font-family:var(--display);font-size:26px;line-height:1.1}
+.prof-sum b{display:block;font-family:var(--display);font-size:32px;line-height:1.1}
 .prof-sum small{font-size:12px;font-weight:900}
-.st-row{padding:12px 0;border-bottom:2px dashed var(--ink)}
+.st-row{padding:12px 0;border-bottom:2px dashed var(--soft)}
 .st-row:last-child{border-bottom:0}
 .st-row b{font-size:16px;font-weight:900;line-height:1.4}
 .st-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;text-align:center}
 .st-nums span{font-size:12px;font-weight:700;color:var(--sub)}
-.st-nums em{display:block;font-style:normal;font-family:var(--display);font-size:20px;color:var(--ink)}
-.st-bar{height:8px;border:2px solid var(--ink);background:var(--paper);margin-top:6px}
+.st-nums em{display:block;font-style:normal;font-family:var(--display);font-size:24px;color:var(--ink)}
+.st-bar{height:8px;border:2px solid var(--line);background:var(--paper);margin-top:6px}
 .st-bar i{display:block;height:100%;background:var(--c)}
 .st-head{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .st-arrow{display:inline-block;width:1.2em;font-size:13px}
-.st-det{margin-top:8px;padding:8px;border:2px solid var(--ink);background:var(--paper)}
+.st-det{margin-top:8px;padding:8px;border:2px solid var(--line);background:var(--paper)}
 .st-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px;text-align:center}
-.st-days span{font-size:11px;font-weight:700;color:var(--sub);border:2px solid var(--ink);padding:3px 0}
+.st-days span{font-size:11px;font-weight:700;color:var(--sub);border:2px solid var(--line);padding:3px 0}
 .st-days span.on{background:var(--c);color:var(--ink)}
-.st-days em{display:block;font-style:normal;font-family:var(--display);font-size:16px;color:var(--ink)}
+.st-days em{display:block;font-style:normal;font-family:var(--display);font-size:20px;color:var(--ink)}
 .st-games{margin-top:8px}
-.st-games .g{display:flex;gap:8px;justify-content:space-between;align-items:baseline;padding:4px 0;border-top:1px dashed var(--ink);font-size:13px;font-weight:700}
+.st-games .g{display:flex;gap:8px;justify-content:space-between;align-items:baseline;padding:4px 0;border-top:1px dashed var(--soft);font-size:13px;font-weight:700}
 .st-games .g b{font-size:13px;white-space:nowrap}
 .st-games .g.l b,.st-games .g.q b{color:var(--hurt)}
 .st-games .g.w b{color:var(--ok)}
-.upd{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:9999;display:flex;gap:8px;align-items:center;padding:10px 12px;border:3px solid var(--ink);background:var(--hit);color:var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:900;font-size:14px}
+.upd{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:9999;display:flex;gap:8px;align-items:center;padding:10px 12px;border:3px solid var(--ink);background:var(--hit);color:var(--ink);box-shadow:none;font-weight:900;font-size:14px}
 .upd + .upd{top:calc(64px + env(safe-area-inset-top))}
 .upd span{flex:1}
-.upd button{font:inherit;font-weight:900;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:6px 10px;cursor:pointer}
-.me .lv{font-family:var(--display);font-size:46px;line-height:.9;text-align:center;min-width:72px}
+.upd button{font:inherit;font-weight:900;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px;cursor:pointer}
+.me .lv{font-family:var(--display);font-size:56px;line-height:.9;text-align:center;min-width:72px}
 .me .lv small{display:block;font-family:"Noto Sans TC";font-size:12px;font-weight:900}
 .me .hero{display:block;width:96px;height:96px;margin:-6px -4px 0;image-rendering:pixelated}
 .me .lv .n{font-size:26px}
 .me .cards{display:inline-block;margin:4px 0 0;padding:1px 10px;border:var(--bd);background:#fff;color:#000;font-size:16px;font-weight:900}
 .me .info{flex:1;min-width:0}
-.me .ttl{font-size:20px;font-weight:900;transform:skew(-6deg);display:inline-block}
-.exp{height:14px;border:var(--bd);background:var(--paper);border-radius:99px;overflow:hidden;margin:6px 0 2px}
-.exp i{display:block;height:100%;background:var(--ink);transition:width .6s}
+/* 勇者站在當季的點陣風景裡，資料放在旁邊的狀態視窗 */
+.me .land{position:absolute;inset:0;overflow:hidden}
+.me .land svg{position:absolute;inset:0;width:100%;height:100%;display:block;shape-rendering:crispEdges}
+.me.on-land{position:relative;background-image:none;animation:none}
+.me.on-land .lv,.me.on-land .info{position:relative}
+.me.on-land .lv{align-self:flex-end;display:flex;flex-direction:column-reverse;align-items:center;gap:4px;line-height:1}
+.me.on-land .lv .n{padding:0 10px;font-size:22px;line-height:1.2;background:var(--paper);box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}
+.me.on-land .info{padding:8px 12px 10px;background:var(--paper);box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}
+.me.on-land .go-prof{position:static;float:right;color:var(--sub);font-size:13px;line-height:28px}
+.me .ttl{font-size:20px;font-weight:900;display:inline-block}
+.exp{height:12px;border:2px solid var(--line);background:#E4E8F3;overflow:hidden;margin:6px 0 4px}
+.exp i{display:block;height:100%;background:#2FA36B;transition:width .6s}
+.me .nums{display:flex;flex-wrap:wrap;column-gap:12px}
+.me.cmp .nums{font-size:12px}
 .me .nums{font-size:13px;font-weight:700}
-.me .coins{cursor:pointer;display:inline-block;margin:4px 6px 0 0;padding:1px 10px;border:var(--bd);background:#FFD400;color:#000;font-size:16px;font-weight:900}
-.say .coin{display:inline-block;margin-left:8px;padding:0 8px;border:2px solid #000;background:#FFD400;color:#000;font-size:14px;font-weight:900;vertical-align:middle}
+.me .coins{cursor:pointer;display:inline-block;margin:4px 6px 0 0;padding:1px 10px;border:var(--bd);background:var(--hit);color:var(--ink);font-size:16px;font-weight:900}
+.say .coin{display:inline-block;margin-left:8px;padding:0 8px;border:2px solid var(--line);background:var(--hit);color:var(--ink);font-size:14px;font-weight:900;vertical-align:middle}
 .say .coin.none{background:#ddd;color:#555}
 
 .bank{position:relative;margin-bottom:22px;overflow:hidden}
@@ -188,34 +201,36 @@ header.top h1{margin:0;flex:1;font-size:18px;font-weight:900;white-space:nowrap;
 .bank .more{position:absolute;top:10px;right:10px;width:36px;height:36px;font-size:16px}
 .bank .grid{gap:10px}
 /* 首頁精簡：手機一個畫面要看得到更多題庫（個人資料縮小、題庫卡合併資訊列、按鈕縮成兩排） */
-.me.cmp{gap:10px;padding:8px 12px;margin-bottom:14px}
-.me.cmp .hero{width:56px;height:56px;margin:-2px 0 0}
-.me.cmp .lv{min-width:56px}.me.cmp .lv .n{font-size:18px}
+.me.cmp{gap:12px;padding:12px;margin:14px 0 20px}
+.me.cmp[data-fr]{margin:24px 12px 32px}
+.me.cmp .hero{width:96px;height:96px;margin:0}
+.me.cmp .lv{min-width:96px}.me .lv .n{color:var(--ink)}
 .me.cmp .ttl{font-size:17px}.me.cmp .go-prof{top:5px;right:8px;font-size:12px}
-.me.cmp .coins,.me.cmp .cards{font-size:14px;padding:0 8px;margin:3px 6px 0 0}
-.bank.cp{margin-bottom:14px}
-.bank.cp .band{width:40px}.bank.cp .band b{font-size:19px;letter-spacing:.1em}
-.bank.cp .body{padding:8px 12px 10px 52px}
-.bank.cp h2{font-size:16px;margin:0 36px 2px 0;line-height:1.35}
+.me.cmp .coins,.me.cmp .cards{font-size:13px;padding:2px 7px;margin:6px 6px 0 0;white-space:nowrap}
+.bank.cp{display:flex;margin-bottom:18px}
+.bank.cp .foe{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 0;background:var(--c);color:var(--c-ink);font-size:14px;font-weight:900;line-height:1.2;text-align:center}
+.bank.cp .foe img{display:block;width:54px;height:54px;image-rendering:pixelated}
+.bank.cp .body{flex:1;min-width:0;padding:10px 12px 14px}
+.bank.cp h2{font-size:17px;margin:0 38px 2px 0;line-height:1.4}
 .bank.cp .meta{font-size:13px;line-height:1.5}
-.bank.cp .more{top:4px;right:4px;width:30px;height:30px;font-size:14px}
-.bank.cp .rankmark{top:34px;right:8px;font-size:26px}
-.bank.cp .grid{gap:8px;margin-top:8px}
-.bank.cp .btn{min-height:42px;padding:6px 8px;font-size:15px;box-shadow:3px 3px 0 var(--ink)}
-.bank.cp .btn small{font-size:12px}
-.bank.cp .ice,.bank.cp .lastbad{margin:2px 0}
-.bank.frozen.cp .body{padding-top:20px}
+.bank.cp .meta span{display:inline-block;margin-right:10px}
+.bank.cp .more{top:6px;right:6px;width:36px;height:36px;font-size:16px;box-shadow:none;background:none}
+.bank.cp .rankmark{top:4px;left:6px;right:auto;font-size:26px;color:var(--hit)}
+.bank.cp .lastbad{margin:2px 0}
+.bank.cp .acts{display:grid;grid-template-columns:minmax(0,2.1fr) repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.bank.cp .acts .btn{min-height:44px;padding:6px 2px 8px;font-size:15px;white-space:nowrap}
+.bank.cp .acts .btn small{display:block;font-size:11px}
+.bank.cp .acts.two{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bank.cp .acts.two .go{grid-column:span 2}
 /* 結冰：今天沒進去過的題庫。整片蓋在卡片上但不吃點擊，按鈕照常能按；進去過一次就融化 */
-.bank.frozen{border-color:#2C6C8E;box-shadow:3px 3px 0 #2C6C8E,0 0 16px 3px rgba(150,220,255,.8)}
-.bank.frozen .band{filter:saturate(.5) hue-rotate(150deg) brightness(.95)}
-.bank.frozen::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(circle at 16% 10%,rgba(255,255,255,.65),transparent 24%),radial-gradient(circle at 94% 90%,rgba(255,255,255,.6),transparent 26%),
-    linear-gradient(160deg,rgba(185,230,255,.34),rgba(120,195,240,.16) 55%,rgba(220,245,255,.4)),
-    linear-gradient(115deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%);
-  background-size:auto,auto,auto,250% 100%;background-repeat:no-repeat;animation:iceSweep 7s steps(21) infinite}
-.bank.frozen::after{content:"";position:absolute;left:0;right:0;top:0;height:30px;z-index:2;pointer-events:none}
+.bank.frozen{--line:#3F86AC}
+.bank.frozen .foe{background:#CBE8F7;color:#1B5674}
+.bank.frozen::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(176,224,247,.6),rgba(214,240,252,.32) 60px)}
+.bank.frozen .foe,.bank.frozen .body{position:relative;z-index:1}
+.bank.frozen .body{padding-top:20px}
+.bank.frozen .foe{padding-top:20px}
+.bank.frozen::after{content:"";position:absolute;left:0;right:0;top:0;height:18px;z-index:2;pointer-events:none}
 .bank.frozen::after,.icefall{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%2230%22 viewBox=%220 0 200 30%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23F7FDFF%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23C4EAFB%22/%3E%3Cstop offset=%221%22 stop-color=%22%238CCFF0%22 stop-opacity=%22.85%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M3 3 L12 3 Q10.2 7.7 7.3 14 Q4.6 7.0 3 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M5.3 4 Q5.7 6.3 6.8 10.1%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M14 3 L20 3 Q18.8 4.4 16.9 8 Q15.1 4.0 14 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M15.6 4 Q15.8 3.6 16.5 5.8%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M22 3 L34 3 Q31.6 13.2 27.8 24 Q24.2 12.0 22 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M25.1 4 Q25.6 10.8 27.0 17.3%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cellipse cx=%2227.8%22 cy=%2226.2%22 rx=%221.2%22 ry=%221.6%22 fill=%22%23BDE6FA%22 stroke=%22%235FAED6%22 stroke-width=%22.5%22/%3E%3Cpath d=%22M38 3 L45 3 Q43.6 6.1 41.4 11 Q39.3 5.5 38 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M39.8 4 Q40.1 5.0 40.9 7.9%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M48 3 L58 3 Q56.0 9.9 52.8 18 Q49.8 9.0 48 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M50.6 4 Q51.0 8.1 52.2 13.0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M62 3 L67 3 Q66.0 3.9 64.4 7 Q62.9 3.5 62 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M63.3 4 Q63.5 3.1 64.1 5.0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M70 3 L83 3 Q80.4 14.9 76.2 27 Q72.3 13.5 70 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M73.4 4 Q73.9 12.2 75.5 19.4%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cellipse cx=%2276.2%22 cy=%2229.2%22 rx=%221.2%22 ry=%221.6%22 fill=%22%23BDE6FA%22 stroke=%22%235FAED6%22 stroke-width=%22.5%22/%3E%3Cpath d=%22M88 3 L96 3 Q94.4 7.2 91.8 13 Q89.4 6.5 88 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M90.1 4 Q90.4 5.9 91.4 9.4%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M100 3 L106 3 Q104.8 5.0 102.9 9 Q101.1 4.5 100 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M101.6 4 Q101.8 4.0 102.5 6.5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M110 3 L121 3 Q118.8 11.0 115.3 20 Q112.0 10.0 110 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M112.9 4 Q113.3 9.0 114.6 14.4%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cellipse cx=%22115.3%22 cy=%2222.2%22 rx=%221.2%22 ry=%221.6%22 fill=%22%23BDE6FA%22 stroke=%22%235FAED6%22 stroke-width=%22.5%22/%3E%3Cpath d=%22M125 3 L132 3 Q130.6 5.5 128.4 10 Q126.3 5.0 125 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M126.8 4 Q127.1 4.5 127.9 7.2%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M136 3 L145 3 Q143.2 8.8 140.3 16 Q137.6 8.0 136 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M138.3 4 Q138.7 7.2 139.8 11.5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M149 3 L154 3 Q153.0 3.9 151.4 7 Q149.9 3.5 149 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M150.3 4 Q150.5 3.1 151.1 5.0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M158 3 L170 3 Q167.6 12.7 163.8 23 Q160.2 11.5 158 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M161.1 4 Q161.6 10.3 163.0 16.6%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cellipse cx=%22163.8%22 cy=%2225.2%22 rx=%221.2%22 ry=%221.6%22 fill=%22%23BDE6FA%22 stroke=%22%235FAED6%22 stroke-width=%22.5%22/%3E%3Cpath d=%22M175 3 L182 3 Q180.6 6.6 178.4 12 Q176.3 6.0 175 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M176.8 4 Q177.1 5.4 177.9 8.6%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M186 3 L196 3 Q194.0 8.8 190.8 16 Q187.8 8.0 186 3Z%22 fill=%22url%28%23g%29%22 stroke=%22%235FAED6%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M188.6 4 Q189.0 7.2 190.2 11.5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.2%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M0 0H200V4Q195 7 190 5Q185 5 180 4.5Q175 7 170 5Q165 5 160 4.5Q155 7 150 5Q145 5 140 4.5Q135 7 130 5Q125 5 120 4.5Q115 7 110 5Q105 5 100 4.5Q95 7 90 5Q85 5 80 4.5Q75 7 70 5Q65 5 60 4.5Q55 7 50 5Q45 5 40 4.5Q35 7 30 5Q25 5 20 4.5Q15 7 10 5Q5 7 0 5Z%22 fill=%22%23EAF8FF%22 stroke=%22%237CC4E8%22 stroke-width=%22.8%22/%3E%3C/svg%3E") 0 0/200px 30px repeat-x;filter:drop-shadow(0 2px 2px rgba(40,110,160,.25))}
-.bank.frozen .body{padding-top:24px}
 /* 破冰：點凍住的卡片 → 裂痕放射 → 冰層碎成好幾片噴開掉落、冰柱掉下來 → 才進去。碎片放在 body 上的固定層，飛出卡片外也看得到 */
 .icebreak{position:fixed;z-index:40;pointer-events:none}
 .icebreak svg{position:absolute;inset:0;overflow:visible}
@@ -223,19 +238,18 @@ header.top h1{margin:0;flex:1;font-size:18px;font-weight:900;white-space:nowrap;
 .icebreak .sh i{position:absolute;inset:0;background:linear-gradient(160deg,rgba(236,250,255,.95),rgba(170,222,248,.85) 60%,rgba(214,242,255,.95))}
 .icebreak .pt{position:absolute;width:5px;height:5px;background:#E8F8FF;border:1px solid #6DB8DF;transform:rotate(45deg)}
 .icebreak .fl{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.7) 30%,transparent 70%)}
-.icefall{position:absolute;left:0;right:0;top:0;height:30px}
+.icefall{position:absolute;left:0;right:0;top:0;height:18px}
+.bank.frozen::after,.icefall{background-size:120px 18px}
 .lastbad{position:relative;z-index:3;margin:6px 0 2px;font-size:13px;font-weight:900;color:var(--hurt)}
 .st-bad{margin-top:6px;font-size:12px;font-weight:700;color:var(--hurt)}
-.bank .ice{position:relative;z-index:3;margin:6px 0 2px;font-size:13px;font-weight:900;color:#17688F}
-.bank .ice::before{content:"❄ "}
+.bank .meta .ice{color:#17688F}
 .bank.thaw::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(160deg,rgba(185,230,255,.55),rgba(220,245,255,.6));animation:iceMelt 1.1s ease-out forwards}
-@keyframes iceSweep{from{background-position:0 0,0 0,0 0,0% 0}to{background-position:0 0,0 0,0 0,100% 0}}
 @keyframes iceMelt{to{opacity:0;transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){.bank.frozen::before{animation:none}.bank.thaw::before{display:none}}
-.rankmark{position:absolute;top:44px;right:12px;font-family:var(--display);font-size:34px;line-height:1;transform:rotate(12deg);
+@media (prefers-reduced-motion:reduce){.bank.thaw::before{display:none}}
+.rankmark{position:absolute;top:44px;right:12px;font-family:var(--display);font-size:41px;line-height:1;transform:rotate(12deg);
   color:var(--c);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
 /* 復仇戰嚴重度：錯題每累積 10 題升一級（0～9 輕微、10 注意、20 警告、30 危險、40 嚴重、50 失控、60 以上暴走） */
-@keyframes sevpulse{50%{box-shadow:0 0 0 4px var(--sc),0 0 22px 6px var(--sc)}}
+@keyframes sevpulse{50%{box-shadow:var(--sh),0 0 0 6px var(--sc),0 0 22px 6px var(--sc)}}
 @keyframes sevshake{0%,90%,100%{transform:none}92%{transform:translate(-3px,1px)}94%{transform:translate(3px,-1px)}96%{transform:translate(-2px,-1px)}98%{transform:translate(2px,1px)}}
 @keyframes sevstripe{to{background-position:28px 0}}
 @keyframes sevflick{0%,100%{opacity:1}46%{opacity:1}48%{opacity:.35}50%{opacity:1}72%{opacity:.6}74%{opacity:1}}
@@ -243,23 +257,23 @@ header.top h1{margin:0;flex:1;font-size:18px;font-weight:900;white-space:nowrap;
 .bank.revenge .band{background:repeating-linear-gradient(-45deg,var(--sc) 0 10px,#000 10px 20px);background-size:28px 28px}
 .bank.revenge .band b{background:#000;color:#fff;padding:8px 3px;font-size:22px}
 .revenge .grid.one{grid-template-columns:1fr}
-.revenge .revtog{float:right;font:inherit;font-size:13px;font-weight:900;padding:1px 10px;border:2px solid #000;background:#fff;color:#000;cursor:pointer}
+.revenge .revtog{float:right;font:inherit;font-size:13px;font-weight:900;padding:1px 10px;border:2px solid var(--line);background:#fff;color:#000;cursor:pointer}
 .bank.revenge[data-sev="4"] .revtog,.bank.revenge[data-sev="5"] .revtog,.bank.revenge[data-sev="6"] .revtog{background:#000;color:#fff;border-color:#fff}
 .revenge .sev{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
-.revenge .sevn{display:inline-block;padding:2px 10px;border:2px solid #000;background:var(--sc);color:var(--sk,#fff);font-size:14px;font-weight:900;transform:skew(-6deg)}
+.revenge .sevn{display:inline-block;padding:2px 10px;border:2px solid var(--line);background:var(--sc);color:var(--sk,#fff);font-size:14px;font-weight:900;}
 .revenge .sevbar{display:inline-flex;gap:3px}
-.revenge .sevbar i{display:block;width:16px;height:12px;border:2px solid #000;background:#ddd}
+.revenge .sevbar i{display:block;width:16px;height:12px;border:2px solid var(--line);background:#ddd}
 .revenge .sevbar i.on{background:var(--sc)}
 .revenge .revn{display:flex;align-items:center;gap:6px;margin:6px 0 10px;font-size:14px;font-weight:900}
-.revenge .revn button{font:inherit;padding:2px 10px;border:2px solid #000;background:#fff;color:#000;cursor:pointer}
-.revenge .grid .go{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.revenge .revn button{font:inherit;padding:2px 10px;border:2px solid var(--line);background:#fff;color:#000;cursor:pointer}
+.revenge .grid .go{color:var(--sk,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
 .revenge .grid .go small{display:block;font-size:11px;font-weight:700}
 .revenge .revn button small{display:block;font-size:11px;font-weight:700}
 .revenge .revnote{font-size:12px;font-weight:700;margin:-4px 0 10px}
 .revenge .revn button.on{background:var(--sc);color:var(--sk,#fff)}
 .revenge .sevtip{font-size:14px;font-weight:900;color:var(--ink);margin:2px 0 4px;padding-left:8px;border-left:5px solid var(--sc)}
 .bank.revenge[data-sev="4"] .sevtip,.bank.revenge[data-sev="5"] .sevtip,.bank.revenge[data-sev="6"] .sevtip{color:#fff}
-.bank.revenge[data-sev="1"],.bank.revenge[data-sev="2"],.bank.revenge[data-sev="3"],.bank.revenge[data-sev="4"],.bank.revenge[data-sev="5"],.bank.revenge[data-sev="6"]{box-shadow:0 0 0 3px var(--sc),var(--sh)}
+.bank.revenge[data-sev="1"],.bank.revenge[data-sev="2"],.bank.revenge[data-sev="3"],.bank.revenge[data-sev="4"],.bank.revenge[data-sev="5"],.bank.revenge[data-sev="6"]{box-shadow:var(--sh),0 0 0 6px var(--sc)}
 .bank.revenge[data-sev="1"]{--sk:#000}
 .bank.revenge[data-sev="2"],.bank.revenge[data-sev="3"],.bank.revenge[data-sev="4"],.bank.revenge[data-sev="5"],.bank.revenge[data-sev="6"]{animation:sevpulse 1.8s steps(6) infinite}
 .bank.revenge[data-sev="3"] .band,.bank.revenge[data-sev="4"] .band,.bank.revenge[data-sev="5"] .band,.bank.revenge[data-sev="6"] .band{animation:sevstripe .8s steps(7) infinite}
@@ -273,18 +287,21 @@ header.top h1{margin:0;flex:1;font-size:18px;font-weight:900;white-space:nowrap;
 .bank.revenge[data-sev="6"]{--sk:#fff}
 @media (prefers-reduced-motion:reduce){.bank.revenge,.bank.revenge .band,.bank.revenge .body{animation:none!important}}
 .empty{text-align:center;padding:40px 8px}
-.empty .big{font-size:24px;font-weight:900;transform:skew(-6deg)}
+.empty .big{font-size:24px;font-weight:900;}
 
 
 /* ===== 季節與天氣：疊在首頁（整個畫面）和魔王背景（舞台內）上的色調＋飄落特效，不吃點擊 ===== */
 .sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;container-type:size}
-.sky.fixed{position:fixed;z-index:4}
+.sky.fixed{position:fixed;z-index:-1}   /* 首頁：飄在卡片後面，不擋字 */
 .sky>b{position:absolute;inset:0;display:block}
 .sky .t-sp{background:rgba(255,170,205,.14)}.sky .t-su{background:rgba(255,214,90,.12)}
-.sky .t-au{background:rgba(255,128,32,.16)}.sky .t-wi{background:rgba(120,170,255,.16)}
-.sky .dim{background:rgba(50,60,80,.2)}.sky .dim.hv{background:rgba(35,42,66,.32)}
-.sky .night{background:rgba(8,16,60,.3)}
-.sky.fixed .dim{background:rgba(50,60,80,.1)}.sky.fixed .dim.hv{background:rgba(35,42,66,.18)}.sky.fixed .night{background:rgba(8,16,60,.16)}
+.sky .t-au{background:rgba(255,128,32,.16)}.sky .t-wi{background:rgba(235,245,255,.12)}
+.sky .dim{background:rgba(50,60,80,.07)}.sky .dim.hv{background:rgba(35,42,66,.18)}
+.sky .night{background:rgba(8,16,60,.14)}
+/* 首頁只留飄落的東西，不蓋任何整頁色罩；冬天飄藍邊的方塊雪，白底上才看得到 */
+.sky.fixed>b:not(.fl){display:none}
+.sky.fixed i.skr{background:linear-gradient(transparent,#7FA6D6)}
+.sky.fixed i.sks{width:5px;height:5px;border-radius:0;box-shadow:0 0 0 1px #9DBFE4}
 .sky .fog{background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.1) 60%,rgba(255,255,255,.32));animation:skypulse 7s ease-in-out infinite}
 .sky .fl{background:#fff;opacity:0;animation:skyflash 7s infinite}
 .sky .sun{inset:auto;right:-10%;top:-22%;width:80%;height:80%;background:radial-gradient(circle,rgba(255,244,180,.75),rgba(255,230,120,.25) 45%,transparent 68%);animation:skypulse 5s ease-in-out infinite}
@@ -306,52 +323,52 @@ header.top h1{margin:0;flex:1;font-size:18px;font-weight:900;white-space:nowrap;
 .logo .wxchip{flex:1;margin:0}
 @media (prefers-reduced-motion:reduce){.sky i,.sky .fl{display:none}.sky .fog,.sky .sun,.sky .heat{animation:none}}
 /* 省電：閒置（html.calm）時把一直循環的裝飾動畫停在原地 */
-html.calm :is(.sky *,.me[data-fr],.bank.frozen,.bank.revenge,.bank.revenge .band,.bank.revenge .body,.scene .cl,.scene .tw,#mini .zz i),
-html.calm :is(.me[data-fr],.bank.frozen)::before,html.calm .me[data-fr]::after{animation-play-state:paused!important}
+html.calm :is(.sky *,.me[data-fr],.bank.revenge,.bank.revenge .band,.bank.revenge .body,.scene .cl,.scene .tw,#mini .zz i),
+html.calm .me[data-fr]::before,html.calm .me[data-fr]::after,html.calm .me .land::after{animation-play-state:paused!important}
 
 /* ===== 戰鬥（測驗） ===== */
 .hud{padding:10px 12px;margin-bottom:16px}
 .hud .row{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px}
 .hud .row+.row{margin-top:8px}
-.hud .who{min-width:42px;font-family:var(--display);font-size:20px;letter-spacing:.04em}
-.hpbar{flex:1;height:18px;border:var(--bd);background:#ddd;transform:skew(-12deg);overflow:hidden}
+.hud .who{min-width:42px;font-family:var(--display);font-size:24px;letter-spacing:.04em}
+.hpbar{flex:1;height:16px;border:var(--bd);background:#E4E8F3;overflow:hidden}
 .hpbar i{display:block;height:100%;background:var(--c);transition:width .45s cubic-bezier(.3,1.6,.6,1)}
 .hpbar.low i{background:var(--hurt)}
 .hearts{flex:1;letter-spacing:2px;font-size:18px;line-height:1}
 .hearts .lost{opacity:.18}
-.hud .num{min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+.hud .num{width:auto;height:auto;min-width:48px;background:none;color:inherit;display:block;text-align:right;font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
 .combo{font-family:var(--display);color:var(--hit);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill;text-shadow:2px 2px 0 var(--ink);
-  font-size:26px;line-height:1;white-space:nowrap;display:inline-block;transform:rotate(-6deg)}
+  font-size:32px;line-height:1;white-space:nowrap;display:inline-block;transform:rotate(-6deg)}
 .combo small{font-size:16px;margin-left:2px}
 .combo.pop{animation:pop .35s}
 
-.qcard{padding:16px;margin-bottom:16px;position:relative}
-.qcard .src{display:inline-block;font-size:12px;font-weight:900;border:2px solid var(--ink);padding:0 8px;margin-bottom:8px}
-.qtext{font-size:19px;font-weight:900;line-height:1.6}
+.qcard{padding:20px 18px;margin-bottom:22px;position:relative}
+.qcard .src{display:inline-block;font-size:12px;font-weight:900;border:2px solid var(--line);padding:0 8px;margin-bottom:8px}
+.qtext{font-size:22px;font-weight:900;line-height:1.65}
 /* 假名：漢字上面的小字，盡量小；關掉時整個藏起來 */
 ruby{ruby-position:over;ruby-align:center}
 rt{font-size:.4em;font-weight:500;line-height:1;opacity:.75;letter-spacing:0;user-select:none;-webkit-user-select:none}
 body.nofuri rt{display:none}
 .icon.furi{font-family:inherit}
 .icon.furi.off{opacity:.45;text-decoration:line-through}
-.qref{font-size:12px;font-weight:700;opacity:.6;margin-top:6px}
+.qref{font-size:13px;font-weight:500;color:var(--sub);margin-top:6px}
 .qref a{color:inherit;text-decoration:underline dotted}     /* 出處連到 N3 文法小卡 */
 .rv .qref{margin:4px 0 0 38px}
-.opts{display:grid;gap:12px}
-.opt{appearance:none;width:100%;text-align:left;cursor:pointer;background:var(--paper);border:var(--bd);border-radius:6px;
-  box-shadow:4px 4px 0 var(--ink);padding:12px 14px;display:flex;gap:12px;align-items:flex-start;font-size:17px;font-weight:700;
-  transition:transform .06s,box-shadow .06s}
-.opt:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-.opt .lt{flex:none;width:30px;height:30px;border:var(--bd);display:grid;place-items:center;font-family:var(--display);font-size:19px;background:var(--paper);transform:skew(-10deg)}
-.opt.ok{background:var(--hit)}
-.opt.ok .lt{background:var(--ink);color:var(--hit)}
-.opt.ng{background:var(--hurt);color:#fff}
-.opt.ng .lt{background:var(--ink);color:#fff}
+.opts{display:grid;gap:14px}
+.opt{--line:var(--soft);appearance:none;width:100%;text-align:left;cursor:pointer;border:0;border-radius:0;background:var(--paper);
+  box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line);padding:13px 14px;display:flex;gap:12px;align-items:flex-start;font-size:18px;font-weight:700;color:var(--ink)}
+.opt:active{--line:var(--c);transform:translateY(2px)}
+.opt .lt,.rv-q .num{line-height:1;padding-bottom:2px}
+.opt .lt{flex:none;width:30px;height:30px;display:grid;place-items:center;font-family:var(--display);font-size:24px;font-weight:700;background:#E9EDF7;color:var(--ink)}
+.opt.ok{--line:var(--ok);background:#E1F5E6}
+.opt.ok .lt{background:var(--ok);color:#fff}
+.opt.ng{--line:var(--hurt);background:#FFE8E6}
+.opt.ng .lt{background:var(--hurt);color:#fff}
 .opt:disabled{cursor:default}
 .opt.dim{opacity:.45}
 .opt.cut{opacity:.3;text-decoration:line-through}
-.opt .why{display:block;margin-top:4px;font-size:13px;font-weight:700;line-height:1.45;opacity:.9}
-.opt.dim:has(.why){opacity:.75}
+.opt .why{display:block;margin-top:4px;font-size:14px;font-weight:500;line-height:1.5}
+.opt.dim:has(.why){opacity:1;color:var(--sub);--line:#CBD2E4}
 .opt>span:last-child{flex:1;min-width:0}
 .rv-x{margin:8px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.5}
 .rv-x li{margin-top:4px}
@@ -359,32 +376,32 @@ body.nofuri rt{display:none}
 .cutbtn{display:block;margin:0 0 10px auto}
 .qtools{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .qtools .cutbtn{margin:0}
-.hintbox{margin-top:10px;padding:8px 12px;border:2px dashed var(--ink);background:#FFF6BF;color:#000;font-size:15px;font-weight:700;line-height:1.6}
-.fb{margin:18px 0 14px;padding:14px 16px;position:relative}
-.fb .say{font-size:20px;font-weight:900;transform:skew(-6deg);display:inline-block;margin-bottom:4px}
-.fb.ok{background:#FFF6BF}
-.fb.ng{background:#FFE1E1}
+.hintbox{margin-top:10px;padding:8px 12px;border:2px dashed var(--soft);background:#FFF6BF;color:#000;font-size:15px;font-weight:700;line-height:1.6}
+.fb{margin:22px 0 18px;padding:14px 16px;position:relative}
+.fb .say{font-size:20px;font-weight:900;display:inline-block;margin-bottom:4px}
+.fb.ok{background:#E1F5E6}
+.fb.ng{background:#FFF1EF}
 .nextbtn{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5}   /* 手機：繼續攻擊固定在畫面底部，不用往下滑 */
 
 /* 3D 舞台 */
-.stage{position:sticky;top:env(safe-area-inset-top);z-index:6;height:260px;margin:0 -4px 14px;overflow:hidden;transition:height .25s;
+.stage{position:sticky;top:calc(3px + env(safe-area-inset-top));z-index:6;height:260px;margin:4px 0 20px;overflow:hidden;transition:height .25s;
   background:radial-gradient(circle at 50% 58%,rgba(255,255,255,.96) 0 30%,rgba(255,255,255,.55) 72%),var(--c)}
 .stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.12) 1.2px,transparent 1.5px);background-size:8px 8px;pointer-events:none}
 .stage .cv{position:absolute;left:0;right:0;top:0;bottom:46px}
 .stage .cv canvas{display:block}
 /* 答對時魔王外框（.stage）的動態：小招＝彈一下＋小圈、二連擊＝彈得更大＋黃框＋圈、大招＝劇烈晃動放大＋彩虹閃框＋三圈衝擊波 */
-@keyframes stg1{25%{transform:scale(1.035) rotate(-.4deg);box-shadow:0 0 0 4px #FFD400,0 0 16px 4px #FFD400,5px 5px 0 #000;filter:brightness(1.12)}}
-@keyframes stg2{18%{transform:scale(1.065) rotate(-1.2deg);box-shadow:0 0 0 6px #FFD400,0 0 28px 8px #FFD400,5px 5px 0 #000;filter:brightness(1.2)}
-  42%{transform:scale(.99) rotate(1deg);box-shadow:0 0 0 4px var(--c),0 0 20px 5px var(--c),5px 5px 0 #000}
-  66%{transform:scale(1.025) rotate(-.5deg);box-shadow:0 0 0 3px #FFD400,0 0 14px 3px #FFD400,5px 5px 0 #000}}
+@keyframes stg1{25%{transform:scale(1.035) rotate(-.4deg);box-shadow:0 0 0 4px #FFD400,0 0 16px 4px #FFD400;filter:brightness(1.12)}}
+@keyframes stg2{18%{transform:scale(1.065) rotate(-1.2deg);box-shadow:0 0 0 6px #FFD400,0 0 28px 8px #FFD400;filter:brightness(1.2)}
+  42%{transform:scale(.99) rotate(1deg);box-shadow:0 0 0 4px var(--c),0 0 20px 5px var(--c)}
+  66%{transform:scale(1.025) rotate(-.5deg);box-shadow:0 0 0 3px #FFD400,0 0 14px 3px #FFD400}}
 @keyframes stgU{
-  10%{transform:scale(1.1) rotate(-2.2deg);box-shadow:0 0 0 9px #fff,0 0 56px 18px #FFD400,5px 5px 0 #000;filter:brightness(1.7) saturate(1.5)}
-  22%{transform:scale(.97) rotate(2deg) translateX(9px);box-shadow:0 0 0 9px #FF2E2E,0 0 52px 15px #FF2E2E,5px 5px 0 #000;filter:brightness(1.3)}
-  34%{transform:scale(1.07) rotate(-1.6deg) translateX(-9px);box-shadow:0 0 0 9px #3DDCFF,0 0 52px 15px #3DDCFF,5px 5px 0 #000}
-  46%{transform:scale(1.02) rotate(1.4deg) translateX(6px);box-shadow:0 0 0 9px #7CFF5D,0 0 48px 13px #7CFF5D,5px 5px 0 #000}
-  58%{transform:scale(1.06) rotate(-1deg) translateX(-5px);box-shadow:0 0 0 8px #B45DFF,0 0 46px 12px #B45DFF,5px 5px 0 #000}
-  72%{transform:scale(1.02) rotate(.6deg);box-shadow:0 0 0 6px #FFD400,0 0 32px 8px #FFD400,5px 5px 0 #000;filter:brightness(1.2)}
-  86%{transform:scale(1.01);box-shadow:0 0 0 3px #fff,0 0 16px 3px #fff,5px 5px 0 #000}}
+  10%{transform:scale(1.1) rotate(-2.2deg);box-shadow:0 0 0 9px #fff,0 0 56px 18px #FFD400;filter:brightness(1.7) saturate(1.5)}
+  22%{transform:scale(.97) rotate(2deg) translateX(9px);box-shadow:0 0 0 9px #FF2E2E,0 0 52px 15px #FF2E2E;filter:brightness(1.3)}
+  34%{transform:scale(1.07) rotate(-1.6deg) translateX(-9px);box-shadow:0 0 0 9px #3DDCFF,0 0 52px 15px #3DDCFF}
+  46%{transform:scale(1.02) rotate(1.4deg) translateX(6px);box-shadow:0 0 0 9px #7CFF5D,0 0 48px 13px #7CFF5D}
+  58%{transform:scale(1.06) rotate(-1deg) translateX(-5px);box-shadow:0 0 0 8px #B45DFF,0 0 46px 12px #B45DFF}
+  72%{transform:scale(1.02) rotate(.6deg);box-shadow:0 0 0 6px #FFD400,0 0 32px 8px #FFD400;filter:brightness(1.2)}
+  86%{transform:scale(1.01);box-shadow:0 0 0 3px #fff,0 0 16px 3px #fff}}
 @keyframes stgR{from{transform:scale(1);opacity:.95}to{transform:scale(var(--rs,8));opacity:0}}
 .stage.fx-hit1{animation:stg1 .32s ease-out}
 .stage.fx-hit2{animation:stg2 .5s ease-out}
@@ -399,16 +416,17 @@ body.nofuri rt{display:none}
 .stage.fx-ult .rg2,.stage.fx-ult .rg3{display:block}
 @media (prefers-reduced-motion:reduce){.stage.fx-hit1,.stage.fx-hit2,.stage.fx-ult,.stage.fx-hit1::after,.stage.fx-hit2::after,.stage.fx-ult::after,.stage .rg2,.stage .rg3{animation:none!important}}
 .stage.compact{height:176px}
+.stage.compact .name span{display:none}   /* 縮小時名牌會蓋住貓臉，先收起來 */
 .stage.flat{height:auto;background:var(--paper)}
 .stage.flat::before,.stage.flat .cv,.stage.flat .scene{display:none}
-.stage .bar2{position:absolute;left:8px;right:14px;top:6px;z-index:3;display:flex;align-items:center;gap:8px}
+.stage .bar2{position:absolute;left:10px;right:10px;top:10px;z-index:3;display:flex;align-items:center;gap:8px}
 .stage.flat .bar2{position:static;padding:6px 6px 0}
 .stage .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:900}
-.stage .name span{background:var(--ink);color:#fff;padding:2px 10px;display:inline-block;transform:skew(-10deg)}
-.stage .icon{width:36px;height:36px;font-size:16px}
+.stage .name span{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;background:var(--ink);color:#fff;padding:3px 10px;display:inline-block;}
+.stage .icon{width:38px;height:38px;font-size:16px}
 .stage .hud{position:absolute;left:0;right:0;bottom:0;z-index:3;margin:0;padding:7px 10px;border-top:var(--bd);background:var(--paper)}
 .stage .hud .hearts{flex:none;font-size:15px;letter-spacing:1px}
-.stage .bar2 .num{font-weight:900;font-size:14px;background:var(--ink);color:#fff;padding:1px 8px;transform:skew(-10deg)}
+.stage .bar2 .num{width:auto;height:auto;flex:none;font-weight:900;font-size:22px;line-height:1.3;background:var(--ink);color:#fff;padding:1px 10px;}
 .stage .bar2 .combo{font-size:24px}
 .stage.flat .hud{position:static;margin:6px;border:0}
 .stage .hud .row+.row{margin-top:4px}
@@ -468,52 +486,51 @@ body.nofuri rt{display:none}
 
 /* ===== 戰果 ===== */
 .result{text-align:center;padding:22px 16px 18px;margin-top:6px;position:relative;overflow:hidden}
-.result .lines{position:absolute;inset:-40%;background:repeating-conic-gradient(var(--c) 0 4deg,transparent 4deg 12deg);opacity:.18}
-.stamp{position:relative;display:inline-grid;place-items:center;width:150px;height:150px;border:5px solid var(--ink);border-radius:50%;
-  background:var(--c);transform:rotate(-12deg);box-shadow:6px 6px 0 var(--ink);animation:stamp .5s cubic-bezier(.2,1.6,.5,1)}
-.stamp b{font-family:var(--display);font-size:104px;line-height:1;color:var(--paper);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;margin-top:10px}
+.result .lines{display:none;position:absolute;inset:-40%;background:repeating-conic-gradient(var(--c) 0 4deg,transparent 4deg 12deg);opacity:.18}
+.stamp{position:relative;display:inline-grid;place-items:center;width:140px;height:140px;border:0;background:var(--c);box-shadow:0 -5px 0 var(--line),0 5px 0 var(--line),-5px 0 0 var(--line),5px 0 0 var(--line),inset 0 -8px 0 rgba(0,0,0,.2),inset 0 6px 0 rgba(255,255,255,.28);margin:8px;animation:stamp .5s cubic-bezier(.2,1.6,.5,1)}
+.stamp b{font-family:var(--display);font-size:122px;line-height:1;color:var(--c-ink)}
 .stamp.lose{background:#444}
 .stamp.lose b{font-family:"Noto Sans TC";font-weight:900;font-size:46px;margin:0}
-.result .line{position:relative;font-size:21px;font-weight:900;margin:18px 0 6px;transform:skew(-6deg)}
+.result .line{position:relative;font-size:21px;font-weight:900;margin:18px 0 6px;}
 .stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .stats div{border:var(--bd);padding:6px 4px;background:var(--paper)}
-.stats b{display:block;font-family:var(--display);font-size:30px;line-height:1.1}
+.stats b{display:block;font-family:var(--display);font-size:37px;line-height:1.1}
 .stats small{font-size:12px;font-weight:900}
 
 /* 升級 */
 .me .coins:active{transform:translate(2px,2px)}
 #wdm{position:fixed;inset:0;z-index:31;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px}
 #wdm.show{display:flex}
-#wdm .box{background:var(--paper);border:var(--bd);box-shadow:8px 8px 0 #000;padding:20px 18px;max-width:360px;width:100%;max-height:92vh;overflow:auto}
+#wdm .box{background:var(--paper);border:var(--bd);box-shadow:var(--sh);padding:20px 18px;max-width:360px;width:100%;max-height:92vh;overflow:auto}
 #wdm .box>b{display:block;font-size:22px;font-weight:900;text-align:center}
-#wdm .big{font-family:var(--display);font-size:46px;text-align:center;line-height:1.1;margin:6px 0 2px}
+#wdm .big{font-family:var(--display);font-size:56px;text-align:center;line-height:1.1;margin:6px 0 2px}
 #wdm .tip{font-size:13px;font-weight:700;color:var(--sub);text-align:center;margin-bottom:12px;line-height:1.5}
 #wdm .btn{margin-top:8px}
-#wdm .hist{margin-top:14px;border-top:2px dashed var(--ink);padding-top:10px;font-size:14px;font-weight:700}
+#wdm .hist{margin-top:14px;border-top:2px dashed var(--soft);padding-top:10px;font-size:14px;font-weight:700}
 #wdm .hist h4{margin:0 0 6px;font-size:14px;font-weight:900}
 #wdm .hist .row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted #bbb}
 #wdm .hist .row:last-child{border-bottom:0}
 #lvup{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:20px}
 #lvup.show{display:flex}
-#lvup .box{background:var(--hit);border:4px solid var(--ink);box-shadow:8px 8px 0 #000;padding:26px 22px;text-align:center;max-width:340px;width:100%;animation:boom .6s cubic-bezier(.2,1.8,.5,1)}
-#lvup .box b{display:block;font-family:var(--display);font-size:60px;line-height:1}
+#lvup .box{background:var(--hit);border:4px solid var(--ink);box-shadow:var(--sh);padding:26px 22px;text-align:center;max-width:340px;width:100%;animation:boom .6s cubic-bezier(.2,1.8,.5,1)}
+#lvup .box b{display:block;font-family:var(--display);font-size:73px;line-height:1}
 #lvup .hero{display:block;width:168px;height:168px;margin:6px auto 0;image-rendering:pixelated}
 #lvup .rw{font-size:17px;font-weight:900;margin-bottom:12px;line-height:1.7}
 #lvup .rw:empty{display:none}
-#lvup .box .t{font-size:26px;font-weight:900;margin:6px 0 10px;transform:skew(-6deg)}
+#lvup .box .t{font-size:26px;font-weight:900;margin:6px 0 10px;}
 #lvup .unlock{font-size:17px;font-weight:900;margin-bottom:14px;line-height:1.6}
 #lvup .unlock:empty{display:none}
 
 /* ===== 作戰筆記（錯題重點） ===== */
 .rv{padding:14px 16px;margin-bottom:20px}
-.rv .src{display:inline-block;font-size:12px;font-weight:900;border:2px solid var(--ink);padding:0 8px;margin-bottom:8px}
+.rv .src{display:inline-block;font-size:12px;font-weight:900;border:2px solid var(--line);padding:0 8px;margin-bottom:8px}
 .rv-q{font-weight:900;display:flex;gap:10px}
-.num{flex:none;width:28px;height:28px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--display);font-size:18px;transform:skew(-10deg)}
+.num{flex:none;width:28px;height:28px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--display);font-size:22px;}
 .rv-a{margin:8px 0 0 38px;font-weight:900}
 .rv-a mark{background:var(--hit);padding:0 4px}
 .pt,.mn{margin-top:12px;padding:10px 12px;border:var(--bd)}
 .pt{background:var(--paper)}
-.pt b,.mn b{font-size:13px;font-weight:900;display:inline-block;transform:skew(-8deg)}
+.pt b,.mn b{font-size:13px;font-weight:900;display:inline-block;}
 .mn{background:var(--hit);position:relative}
 .pt p,.mn p{margin:2px 0 0;font-weight:700}
 
@@ -521,7 +538,7 @@ body.nofuri rt{display:none}
 .flip{perspective:1200px;cursor:pointer;margin-bottom:18px;user-select:none;-webkit-user-select:none}
 .flip .inner{display:grid;transition:transform .45s;transform-style:preserve-3d}
 .flip.on .inner{transform:rotateY(180deg)}
-.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:var(--bd);border-radius:6px;box-shadow:var(--sh);
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:var(--sh);
   background:var(--paper);min-height:340px;padding:28px 18px 20px;display:flex;flex-direction:column;justify-content:center;position:relative}
 .face.back{transform:rotateY(180deg);background:#FFFBE0}
 .face .hint{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:12px;font-weight:700;color:var(--sub)}
@@ -529,9 +546,9 @@ body.nofuri rt{display:none}
 .ans{font-size:22px;font-weight:900;text-align:center;margin-bottom:6px}
 .ans mark{background:var(--hit);padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .copts{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;text-align:left}
-.copts li{border:2px solid var(--ink);padding:6px 10px;font-size:15px;font-weight:700;display:flex;gap:8px}
-.copts li b{font-family:var(--display);font-size:17px;flex:none}
-.bar{height:12px;border:var(--bd);background:var(--paper);margin-bottom:16px;transform:skew(-12deg);overflow:hidden}
+.copts li{border:2px solid var(--line);padding:6px 10px;font-size:15px;font-weight:700;display:flex;gap:8px}
+.copts li b{font-family:var(--display);font-size:21px;flex:none}
+.bar{height:12px;border:var(--bd);background:var(--paper);margin-bottom:16px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--c);transition:width .3s}
 .nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
@@ -549,18 +566,18 @@ body.nofuri rt{display:none}
 #pad,#pad *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}   /* iPad：長按或筆停住會跳出選取與「全選」，還會吃掉下一次點擊 */
 #pad.grid{background-image:linear-gradient(rgba(0,0,0,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.14) 1px,transparent 1px);background-size:24px 24px}
 #pad canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#pad .pq{position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));max-height:46vh;display:flex;flex-direction:column;background:var(--paper);border:var(--bd);border-radius:6px;box-shadow:3px 3px 0 var(--ink);touch-action:pan-y}
+#pad .pq{position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));max-height:46vh;display:flex;flex-direction:column;background:var(--paper);border:var(--bd);box-shadow:var(--sh);touch-action:pan-y}
 #pad .ph{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;font-weight:900;font-size:14px}
 #pad .ph span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pad .ph .pbtn{flex:none;width:38px;height:34px;font-size:15px}
 #pad .pb{overflow:auto;overscroll-behavior:contain;padding:8px 12px 10px;border-top:var(--bd);touch-action:pan-y}
 #pad .pq.min .pb,#pad .pq.none .pb{display:none}
 #pad .qtext{font-size:16px}
-#pad .pimg{display:block;max-width:100%;max-height:26vh;margin:0 auto 8px;object-fit:contain;border:2px solid var(--ink);background:#fff}
+#pad .pimg{display:block;max-width:100%;max-height:26vh;margin:0 auto 8px;object-fit:contain;border:2px solid var(--line);background:#fff}
 #pad .po{display:flex;gap:8px;margin-top:6px;font-size:15px;font-weight:700;line-height:1.5}
 #pad .po b{flex:none;width:22px;height:22px;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:13px;border-radius:50%;margin-top:1px}
-#pad .pt{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:5px;padding:6px;background:var(--paper);border:var(--bd);border-radius:6px;box-shadow:3px 3px 0 var(--ink)}
-#pad .pbtn{appearance:none;flex:1;min-width:0;height:40px;border:3px solid var(--ink);border-radius:6px;background:var(--paper);font-size:18px;font-weight:900;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--ink)}
+#pad .pt{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:5px;padding:6px;background:var(--paper);border:var(--bd);box-shadow:var(--sh)}
+#pad .pbtn{appearance:none;flex:1;min-width:0;height:40px;border:2px solid var(--line);background:var(--paper);font-size:18px;font-weight:900;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--ink)}
 #pad .pbtn.on{background:#FFD400;box-shadow:inset 0 0 0 2px #fff}
 #pad .pbtn i{display:block;border-radius:50%;background:currentColor}
 #pad .pbtn.dot i{width:20px;height:20px}
@@ -574,15 +591,16 @@ textarea{width:100%;min-height:180px;margin-top:12px;padding:12px;border:var(--b
 .steps{padding-left:22px;font-size:15px;font-weight:700}
 .err{color:var(--hurt);font-size:14px;font-weight:700;min-height:1em}
 .sec-h{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
-.sec-h h2{font-size:19px;margin:0;flex:1;font-weight:900;transform:skew(-6deg)}
-.box{padding:4px 14px 12px;margin-bottom:24px}
-.gh-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:2px dashed var(--ink)}
+.sec-h h2{font-size:19px;margin:0;flex:1;font-weight:900;}
+.box{padding:4px 14px 12px;margin:12px 0 24px}
+.gh-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:2px dashed var(--soft)}
 .gh-row:last-of-type{border-bottom:0}
 .gh-info{flex:1;min-width:0}
 .gh-info b{font-size:16px;line-height:1.4;font-weight:900}
 .gh-ok{font-size:14px;font-weight:900;white-space:nowrap;flex:none}
 .sync-in{width:100%;margin:10px 0;padding:10px 12px;border:var(--bd);background:var(--paper);color:var(--ink);font:16px/1.4 inherit}
-.sync-tip{display:block;width:100%;margin:-4px 0 12px;padding:6px 10px;border:2px dashed var(--ink);border-radius:6px;background:#FFF4CC;color:var(--ink);font:inherit;font-size:14px;font-weight:900;text-align:left;cursor:pointer}
+.result + .sync-tip{margin-top:18px}
+.sync-tip{display:block;width:100%;margin:0 0 16px;padding:8px 12px;border:2px dashed var(--soft);background:rgba(255,255,255,.7);color:var(--ink);font:inherit;font-size:14px;font-weight:900;text-align:left;cursor:pointer}
 .gh-row.mine .gh-info b::after{content:'（這台）';font-size:13px;font-weight:700;color:var(--sub)}
 
 /* ===== 浮層 ===== */
@@ -607,7 +625,7 @@ textarea{width:100%;min-height:180px;margin-top:12px;padding:12px;border:var(--b
 @keyframes miHop{0%,100%{transform:translateY(0)}30%{transform:translateY(-16px)}55%{transform:translateY(0)}72%{transform:translateY(-7px)}}
 @keyframes miPop{from{transform:scale(.2)}70%{transform:scale(1.15)}to{transform:scale(1)}}
 #mini .mb{position:absolute;left:50%;bottom:100%;margin-bottom:8px;transform:translateX(calc(-50% + var(--bx,0px)));width:max-content;max-width:min(210px,72vw);
-  background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:8px;box-shadow:2px 2px 0 var(--ink);
+  background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:0;
   padding:3px 10px;font-size:13px;line-height:1.5;font-weight:900;text-align:center;opacity:0;transition:opacity .15s}
 #mini .mb.show{opacity:1}
 #mini .mb::after{content:"";position:absolute;left:calc(50% - var(--bx,0px));bottom:-7px;width:9px;height:9px;background:var(--paper);border:solid var(--ink);border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}
@@ -635,6 +653,10 @@ html,body{touch-action:pan-x pan-y}
 button,a,label,.btn{touch-action:manipulation}
 #zoom img.big{width:200%;max-width:none;min-height:0}
 #zoom::before{content:"點圖片可放大／還原";position:fixed;left:12px;top:calc(22px + env(safe-area-inset-top));color:#fff;font-size:13px;font-weight:900;text-shadow:0 0 4px #000;z-index:1}
+/* 平板 */
+@media (min-width:700px){.bank.cp .foe{width:96px}.bank.cp .foe img{width:81px;height:81px}.qtext{font-size:25px}.opt{font-size:19px;padding:15px 16px}}
+.me[data-fr="8"] .land::after,.me[data-fr="9"] .land::after,.me[data-fr="10"] .land::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.6) 50%,transparent 58%) 0 0/260% 100% no-repeat;animation:frsweep 3.6s steps(18) infinite}
+@media (prefers-reduced-motion:reduce){.me .land::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -769,7 +791,7 @@ const titleOf = lv => TITLES.filter(t => lv >= t[0]).pop()[1];
 const TIER_HIT = ['貓爪拳', '三連爪痕斬', '爪痕衝擊波', '天降落雷', '火焰爆炸', '龍捲旋風', '神話亂舞', '龍焰咆哮', '流星殞落', '白金審判', '永恆喵神降臨'];
 const TIER_ULT = ['能量光束', '電光光束', '十字光束', '流星雨', '巨大能量球', '七彩光束', '終極奧義', '龍息光束', '星河流星雨', '白金聖光', '創世之光'];
 const ULT_SUFFIX = ['', '・改', '・真', '・極', '・超', '・神', '・終極奧義', '・龍', '・星', '・白金', '・永恆'];
-// 招式階段：Lv3、5、8、12、16、20、30、40、50、60 各升一階（Lv20 以上畫面特效相同，只換名字和音效）
+// 招式階段：Lv3、5、8、12、16、20、30、40、50、60 各升一階（Lv20 以上畫面特效相同，只換名字）
 const tierOf = lv => lv < 3 ? 0 : lv < 5 ? 1 : lv < 8 ? 2 : lv < 12 ? 3 : lv < 16 ? 4 : lv < 20 ? 5 : lv < 30 ? 6 : lv < 40 ? 7 : lv < 50 ? 8 : lv < 60 ? 9 : 10;
 const myTier = () => tierOf(levelOf(db.exp).lv);
 
@@ -1054,7 +1076,6 @@ async function copyText(t) {
 }
 const vibrate = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 
-/* ===== 音效（Web Audio 合成，不用音檔） ===== */
 /* ===== 省電：8 秒沒碰畫面，<html> 加上 calm，一直循環的裝飾動畫（天氣、外框、結冰、復仇卡…）先停；一碰就恢復。3D 魔王也會降格數 ===== */
 const Calm = (() => {
   const IDLE = 8000; let tm = 0, on = false;
@@ -1064,330 +1085,6 @@ const Calm = (() => {
   poke();
   return { get on() { return on; } };
 })();
-let actx = null;
-// 音量：大／中／小（總音量一個 gain，所有聲音都先經過它；大＝原本的音量）
-const VOLS = { l: 1, m: .55, s: .25 };
-let masterG = null;
-function outNode() {
-  if (!masterG || masterG.context !== actx) { masterG = actx.createGain(); masterG.connect(actx.destination); }
-  masterG.gain.value = VOLS[db.vol] || 1;
-  return masterG;
-}
-// 省電：音效引擎開著就算沒聲音，iPad 的音訊硬體也會一直醒著耗電；所以沒在出聲就讓它睡，要出聲時再叫醒
-let audioUntil = 0, audioNapT = 0, audioBusy = () => false;     // audioBusy 由 Music 換成「還有音樂在播」
-function audioWake(sec) {
-  if (!actx) return;
-  if (actx.state !== 'running' && actx.state !== 'closed' && !document.hidden) actx.resume().catch(() => {});
-  audioUntil = Math.max(audioUntil, Date.now() + (sec || 0) * 1000 + 4000);   // 播完再多留 4 秒，接著的音效不用重新叫醒
-  clearTimeout(audioNapT); audioNapT = setTimeout(audioNap, audioUntil - Date.now());
-}
-function audioNap() {
-  if (!actx || actx.state !== 'running') return;
-  const left = audioUntil - Date.now();
-  if (left > 50) { audioNapT = setTimeout(audioNap, left); return; }
-  if (audioBusy()) { audioNapT = setTimeout(audioNap, 3000); return; }
-  actx.suspend().catch(() => {});
-}
-function tone(freq, dur, type = 'square', when = 0, vol = .08) {
-  if (!db.sound) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    audioWake(when + dur);
-    const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g); g.connect(outNode()); o.start(t); o.stop(t + dur + .02);
-  } catch (e) {}
-}
-// 掃頻：from→to Hz，dur 秒
-function sweep(f1, f2, dur, type = 'sawtooth', when = 0, vol = .06) {
-  if (!db.sound) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    audioWake(when + dur);
-    const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
-    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g); g.connect(outNode()); o.start(t); o.stop(t + dur + .02);
-  } catch (e) {}
-}
-// 白噪音（爆炸、風聲）：lp 是低通濾波起點頻率
-function noise(dur, when = 0, vol = .1, lp = 2000, lpEnd = 200) {
-  if (!db.sound) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    audioWake(when + dur);
-    const t = actx.currentTime + when, n = Math.floor(actx.sampleRate * dur);
-    const buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
-    s.buffer = buf; f.type = 'lowpass';
-    f.frequency.setValueAtTime(lp, t); f.frequency.exponentialRampToValueAtTime(lpEnd, t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(outNode()); s.start(t); s.stop(t + dur + .02);
-  } catch (e) {}
-}
-// 攻擊聲依招式階段（0 貓爪拳 … 6 神話亂舞）一層層疊上去，連擊越高音越高
-function hitSfx(combo, tier) {
-  const b = 520 + Math.min(combo, 10) * 40;
-  tone(b, .09); tone(b * 1.5, .16, 'square', .07);                                   // 0 貓爪拳：兩聲爪擊
-  if (tier >= 1) tone(b * 2, .1, 'square', .14, .06);                                  // 1 三連爪痕斬：第三刀
-  if (tier >= 2) sweep(220, 60, .25, 'triangle', .02, .16);                            // 2 衝擊波：低音轟
-  if (tier >= 3) { sweep(2400, 300, .18, 'sawtooth', .05, .05); sweep(1800, 200, .15, 'square', .12, .04); } // 3 落雷：劈啪電流
-  if (tier >= 4) noise(.4, .08, .14, 3000, 150);                                        // 4 火焰爆炸：爆裂聲
-  if (tier >= 5) { noise(.5, .15, .06, 600, 4000); sweep(300, 1200, .45, 'sine', .15, .05); } // 5 龍捲旋風：呼嘯
-  if (tier >= 6) [b * 2, b * 2.5, b * 3, b * 4].forEach((f, i) => tone(f, .18, 'triangle', .3 + i * .06, .05)); // 6 神話亂舞：閃光琶音
-  if (tier >= 7) { sweep(170, 60, .55, 'sawtooth', .05, .1); noise(.5, .05, .08, 500, 80); }            // 7 龍焰咆哮：龍吼
-  if (tier >= 8) { sweep(2600, 500, .3, 'sine', .2, .06); [2093, 2637, 3136].forEach((f, i) => tone(f, .15, 'triangle', .45 + i * .05, .04)); } // 8 流星殞落：流星＋星星
-  if (tier >= 9) { tone(1319, .9, 'sine', .55, .06); tone(1319 * 2.76, .6, 'sine', .55, .025); }        // 9 白金審判：鐘聲
-  if (tier >= 10) [262, 330, 392, 523].forEach(f => tone(f, .8, 'square', .7, .03));                   // 10 永恆喵神降臨：大和弦
-}
-// 必殺技：原本的集氣＋轟擊，再依階段加料
-function ultSfx(tier) {
-  if (!db.sound) return;
-  sweep(110, 1400, .7, 'sawtooth', 0, .08);
-  tone(90, .6, 'square', .85, .14); tone(60, .7, 'sawtooth', .9, .12);
-  [784, 1047, 1319].forEach((f, i) => tone(f, .12, 'square', 1.1 + i * .07));
-  if (tier >= 2) noise(.6, .85, .12, 2500, 120);                                        // 爆炸尾音
-  if (tier >= 4) sweep(3000, 200, .3, 'sawtooth', .8, .05);                            // 雷光
-  if (tier >= 5) [1568, 1976, 2349, 3136].forEach((f, i) => tone(f, .25, 'triangle', 1.35 + i * .07, .05));
-  if (tier >= 6) [523, 659, 784, 1047].forEach(f => tone(f, 1, 'square', 1.65, .035)); // 收尾大和弦
-  if (tier >= 7) { sweep(200, 55, 1, 'sawtooth', .9, .12); noise(.9, .9, .1, 600, 60); }               // 龍吼
-  if (tier >= 8) for (let i = 0; i < 5; i++) sweep(3000 - i * 200, 400, .3, 'sine', 1.2 + i * .12, .05); // 流星雨
-  if (tier >= 9) [1047, 1319, 1568].forEach((f, i) => { tone(f, 1.6, 'sine', 1.9 + i * .15, .06); tone(f * 2.76, 1, 'sine', 1.9 + i * .15, .02); }); // 鐘聲
-  if (tier >= 10) { [131, 262, 330, 392, 523, 659, 784].forEach(f => tone(f, 2, 'square', 2.4, .028)); tone(65, 2, 'triangle', 2.4, .18); } // 全場合奏
-}
-/* --- 自訂升級音樂：把 MIDI 檔放在 audio/levelup.mid，就用現有的電子音色合成播放；沒有這個檔案就用下面的合成號角 --- */
-// 解析標準 MIDI（格式 0／1）。回傳 { notes: [{ t, d, n, v, ch, g }], dur }（秒）；不支援或壞掉的檔案回傳 null
-function parseMidi(buf) {
-  try {
-    const u = new Uint8Array(buf), d = new DataView(buf); let p = 0;
-    const str = n => { let r = ''; for (let i = 0; i < n; i++) r += String.fromCharCode(u[p + i]); p += n; return r; };
-    if (str(4) !== 'MThd') return null;
-    const hl = d.getUint32(p); const ntr = d.getUint16(p + 6), div = d.getUint16(p + 8); p += 4 + hl;
-    if (!div || div & 0x8000) return null;                               // SMPTE 時間碼不支援
-    const tempos = [{ tick: 0, us: 500000 }], raw = [];
-    for (let k = 0; k < ntr && p + 8 <= u.length; k++) {
-      if (str(4) !== 'MTrk') break;
-      const len = d.getUint32(p); p += 4; const end = Math.min(p + len, u.length);
-      const vlq = () => { let v = 0, b; do { b = u[p++]; v = v * 128 + (b & 127); } while (b & 128 && p < end); return v; };
-      let tick = 0, run = 0; const prog = new Array(16).fill(0), open = {};
-      while (p < end) {
-        tick += vlq(); let st = u[p];
-        if (st < 0x80) st = run; else { p++; if (st < 0xF0) run = st; }
-        if (!st) break;
-        if (st === 0xFF) { const type = u[p++], l = vlq(); if (type === 0x51 && l === 3) tempos.push({ tick, us: u[p] * 65536 + u[p + 1] * 256 + u[p + 2] }); p += l; }
-        else if (st === 0xF0 || st === 0xF7) p += vlq();
-        else {
-          const ch = st & 15, ty = st >> 4;
-          if (ty === 0xC) prog[ch] = u[p++];
-          else if (ty === 0xD) p++;
-          else {
-            const n = u[p++], v = u[p++], key = ch * 128 + n;
-            if (ty === 9 && v > 0) (open[key] = open[key] || []).push({ tick, v, ch, n, g: prog[ch] >> 3 });
-            else if (ty === 8 || ty === 9) { const q = open[key]; if (q && q.length) { const o = q.shift(); o.end = tick; raw.push(o); } }
-          }
-        }
-      }
-      Object.keys(open).forEach(key => open[key].forEach(o => { o.end = tick; raw.push(o); }));        // 沒收尾的音，撐到軌道結束
-      p = end;
-    }
-    tempos.sort((x, y) => x.tick - y.tick);
-    const toSec = t => { let s = 0, pt = 0, us = 500000; for (const tp of tempos) { if (tp.tick > t) break; s += (tp.tick - pt) * us / div / 1e6; pt = tp.tick; us = tp.us; } return s + (t - pt) * us / div / 1e6; };
-    const notes = raw.map(o => { const t = toSec(o.tick); return { t, d: Math.max(.05, toSec(o.end) - t), n: o.n, v: o.v, ch: o.ch, g: o.g }; }).sort((x, y) => x.t - y.t);
-    if (!notes.length) return null;
-    return { notes, dur: Math.max(...notes.map(n => n.t + n.d)) };
-  } catch (e) { return null; }
-}
-// 依 GM 音色大類（程式號碼 ÷ 8）選波形：w 波形、a 起音秒數、dec 有值＝撥奏式衰減、vol 音量
-const MIDI_VOICE = [
-  { w: 'triangle', a: .005, dec: 1, vol: .22 }, { w: 'sine', a: .003, dec: 1.4, vol: .22 }, { w: 'square', a: .01, dec: 0, vol: .07 }, { w: 'triangle', a: .004, dec: .9, vol: .22 },
-  { w: 'triangle', a: .006, dec: .7, vol: .3 }, { w: 'sawtooth', a: .06, dec: 0, vol: .06 }, { w: 'sawtooth', a: .08, dec: 0, vol: .06 }, { w: 'square', a: .03, dec: 0, vol: .08 },
-  { w: 'square', a: .03, dec: 0, vol: .08 }, { w: 'sine', a: .04, dec: 0, vol: .2 }, { w: 'square', a: .01, dec: 0, vol: .09 }, { w: 'triangle', a: .1, dec: 0, vol: .15 },
-  { w: 'sine', a: .05, dec: 0, vol: .15 }, { w: 'triangle', a: .005, dec: .8, vol: .2 }, { w: 'sine', a: .003, dec: .5, vol: .22 }, { w: 'sine', a: .01, dec: .4, vol: .15 }];
-const MIDI_MAX = 12, MIDI_VOICES = 24;                       // 最多播 12 秒、同時最多 24 個音（手機才不會卡）
-// 發音的記帳（同時發音上限）＋共用的雜訊素材
-function midiState(ctx) {
-  const nb = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .4), ctx.sampleRate), nd = nb.getChannelData(0);
-  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  return { ends: [], nb };
-}
-// 排一個音。t＝這個音開始的時間（ctx 時間，秒）
-function midiNote(n, t, ctx, master, st) {
-  st.ends = st.ends.filter(e => e > t); if (st.ends.length >= MIDI_VOICES) return; st.ends.push(t + Math.min(n.d, 2));
-  const vel = n.v / 127;
-  const noise = (type, f, dur, vol) => {
-    const src = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
-    src.buffer = st.nb; fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    src.connect(fl); fl.connect(g); g.connect(master); src.start(t); src.stop(t + dur + .02);
-  };
-  if (n.ch === 9) {                                          // 打擊樂：大鼓／小鼓／鈸與其他
-    if (n.n <= 36) {
-      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
-      g.gain.setValueAtTime(.5 * vel, t); g.gain.exponentialRampToValueAtTime(.0001, t + .16); o.connect(g); g.connect(master); o.start(t); o.stop(t + .18);
-    } else if (n.n <= 41) noise('bandpass', 1800, .13, .25 * vel);
-    else noise('highpass', 6000, [49, 51, 52, 53, 55, 57, 59].includes(n.n) ? .3 : .05, .12 * vel);
-    return;
-  }
-  const V = MIDI_VOICE[n.g] || MIDI_VOICE[0], o = ctx.createOscillator(), g = ctx.createGain(), vol = V.vol * vel;
-  o.type = V.w; o.frequency.value = 440 * Math.pow(2, (n.n - 69) / 12);
-  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + V.a);
-  let stop;
-  if (V.dec) { stop = t + Math.min(Math.max(n.d, .15) + .1, V.dec) + .02; g.gain.exponentialRampToValueAtTime(.0001, stop); }
-  else { const hold = t + Math.max(V.a + .01, n.d); g.gain.setValueAtTime(vol, hold); g.gain.linearRampToValueAtTime(.0001, hold + .08); stop = hold + .1; }
-  o.connect(g); g.connect(master); o.start(t); o.stop(stop + .02);
-}
-// 播一次。ctx／dest／t0 可以換成離線的，方便測試；max＝最長秒數（預設 12）
-function playMidi(m, ctx, dest, t0, max) {
-  const comp = ctx.createDynamicsCompressor(), master = ctx.createGain(), maxT = Math.min(m.dur, max || MIDI_MAX), st = midiState(ctx);
-  comp.connect(dest); master.connect(comp);
-  master.gain.setValueAtTime(.9, t0); master.gain.setValueAtTime(.9, t0 + Math.max(0, maxT - 1)); master.gain.linearRampToValueAtTime(0, t0 + maxT);
-  m.notes.forEach(n => { if (n.t < maxT) midiNote(n, t0 + n.t, ctx, master, st); });
-}
-// 循環播（once 時只播一遍）：一次只往前排 5 秒的音，不會一口氣建出幾千個發音節點。回傳 { stop }
-function loopMidi(m, ctx, dest, maxLen, once) {
-  const notes = m.notes.filter(n => n.t < maxLen);
-  if (!notes.length) return { stop() {} };
-  const L = Math.min(m.dur, maxLen) + .4, comp = ctx.createDynamicsCompressor(), master = ctx.createGain(), st = midiState(ctx);
-  comp.connect(dest); master.connect(comp); master.gain.value = .9;
-  let t0 = ctx.currentTime + .1, idx = 0, stopped = false, timer = 0;
-  const pump = () => {
-    if (stopped) return;
-    const horizon = ctx.currentTime + 5;
-    for (let guard = 0; guard < 4000; guard++) {
-      if (idx >= notes.length) { if (once) return; idx = 0; t0 += L; }          // once＝只播一遍，排完就結束
-      const n = notes[idx];
-      if (t0 + n.t > horizon) break;
-      midiNote(n, t0 + n.t, ctx, master, st); idx++;
-    }
-    timer = setTimeout(pump, 1000);
-  };
-  pump();
-  return { stop() { stopped = true; clearTimeout(timer); } };
-}
-
-/* ===== 自訂音樂／音效：把檔案放進 audio/，mp3 或 mid 都可以（兩個都有就用 mp3）；沒放的位置就用原本的合成音或安靜 ===== */
-const MUSIC_OFF = new Set(['base', 'result', 'revenge']);        // 長的背景音樂先關掉（不載入、不播；audio/ 的檔案留著，要開回來就把名字從這裡拿掉）
-const MUSIC_SLOTS = {                                        // vol 音量、max 最長秒數
-  base: { once: true, vol: .45, max: 90 },                   // 基地音樂：每次回到基地從頭播一遍，播完就安靜
-  enter: { vol: .9, max: 8 },                                // 進入關卡
-  exit: { vol: .9, max: 8 },                                 // 退出關卡
-  levelup: { vol: .9, max: 12 },                             // 升級
-  lose: { vol: .9, max: 12 },                                // 敗北
-  revenge: { vol: .9, max: 12 },                             // 進復仇戰（有放就取代進入關卡的音）
-  win: { vol: .9, max: 12 },                                 // 勝利（擊倒 BOSS）
-  result: { once: true, vol: .6, max: 90 }                   // 結算畫面：進戰果頁播一遍（等勝利／敗北音效播完才接），離開戰果頁就停
-};
-const SLOT_ALIAS = { lose: ['lose', 'lost'] };               // 檔名別名：lost.mp3 也算敗北
-const Music = (() => {
-  const slots = {}, live = new Set();
-  let loaded = false, want = false, baseH = null, resH = null, resTimer = 0, baseDone = false, holdUntil = 0, baseTimer = 0;
-  const ctxOk = () => { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); audioWake(0); return actx; };
-  audioBusy = () => live.size > 0;
-  async function loadOne(name) {
-    for (const f of SLOT_ALIAS[name] || [name]) {
-      for (const ext of ['mp3', 'm4a']) {                    // mp3 優先，其次 m4a（AAC，iPhone／Chrome 都能解）
-        try { const r = await fetch(`audio/${f}.${ext}`, { cache: 'no-cache' }); if (r.ok) { const b = await r.arrayBuffer(); slots[name] = { buf: await ctxOk().decodeAudioData(b) }; return; } } catch (e) {}
-      }
-      try { const r = await fetch(`audio/${f}.mid`, { cache: 'no-cache' }); if (r.ok) { const m = parseMidi(await r.arrayBuffer()); if (m) { slots[name] = { midi: m }; return; } } } catch (e) {}
-    }
-  }
-  // 第一次點畫面時才載入（手機規定要先互動才能發聲）
-  function load() {
-    if (loaded) return; loaded = true;
-    try { ctxOk(); } catch (e) { return; }
-    Object.keys(MUSIC_SLOTS).filter(n => !MUSIC_OFF.has(n)).forEach(name => loadOne(name).then(() => { if (name === 'base' && want) base(true); }));
-  }
-  const secs = name => { const sl = slots[name]; return sl ? Math.min(sl.buf ? sl.buf.duration : sl.midi.dur, MUSIC_SLOTS[name].max) : 0; };
-  function play(name, onEnd) {
-    const sl = slots[name], cfg = MUSIC_SLOTS[name];
-    if (!sl || !db.sound) return null;
-    try {
-      const ctx = ctxOk(), out = ctx.createGain(), t0 = ctx.currentTime + .05; let halt = () => {};
-      audioWake(secs(name));
-      out.gain.value = cfg.vol; out.connect(outNode());
-      if (sl.buf) {
-        const src = ctx.createBufferSource(); src.buffer = sl.buf; src.connect(out);
-        if (cfg.loop) { src.loop = true; src.start(t0); }
-        else {
-          const end = Math.min(sl.buf.duration, cfg.max);
-          if (end < sl.buf.duration) { out.gain.setValueAtTime(cfg.vol, t0 + Math.max(0, end - 1)); out.gain.linearRampToValueAtTime(0, t0 + end); }
-          src.start(t0, 0, end);
-        }
-        halt = () => { try { src.stop(ctx.currentTime + .35); } catch (e) {} };
-      } else if (cfg.loop || cfg.once) halt = loopMidi(sl.midi, ctx, out, cfg.max, !cfg.loop).stop;
-      else playMidi(sl.midi, ctx, out, t0, cfg.max);
-      let iv = 0;
-      const h = {
-        stop() {
-          clearInterval(iv);
-          if (!live.delete(h)) return;
-          try { out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setValueAtTime(out.gain.value, ctx.currentTime); out.gain.linearRampToValueAtTime(0, ctx.currentTime + .3); } catch (e) {}
-          halt(); setTimeout(() => { try { out.disconnect(); } catch (e) {} }, 500);
-        }
-      };
-      live.add(h);
-      if (onEnd && !cfg.loop) {                              // 自然播完才算（用 ctx 時間算，分頁暫停時不會誤判）
-        const endT = t0 + secs(name) + .4;
-        iv = setInterval(() => { if (ctx.currentTime >= endT) { h.stop(); onEnd(); } }, 400);
-      }
-      return h;
-    } catch (e) { return null; }
-  }
-  // 播一次性的音效／音樂。有檔案回傳 true（呼叫端就不用再播合成音）；基地音樂會等它播完才接回來
-  function shot(name) {
-    const h = play(name); if (!h) return false;
-    const ms = secs(name) * 1000 + 300;
-    holdUntil = Math.max(holdUntil, Date.now() + ms);
-    setTimeout(() => h.stop(), ms + 400);
-    return true;
-  }
-  // 基地音樂：on＝在基地，沒播過就從頭播一遍；off＝進戰鬥，停掉並重置（下次回基地再播一遍）
-  function base(on) {
-    result(false);                                           // 離開戰果頁（回基地／再開戰）就停結算音樂
-    want = on; clearTimeout(baseTimer);
-    if (!on) { if (baseH) { baseH.stop(); baseH = null; } baseDone = false; return; }
-    if (!db.sound) { if (baseH) { baseH.stop(); baseH = null; } return; }
-    if (baseH || baseDone || !slots.base) return;
-    const wait = holdUntil - Date.now();
-    if (wait > 50) { baseTimer = setTimeout(() => base(want), wait); return; }
-    baseH = play('base', () => { baseH = null; baseDone = true; });
-  }
-  // 結算音樂：進戰果頁播一遍，等勝利／敗北音效播完才接
-  function result(on) {
-    clearTimeout(resTimer);
-    if (!on) { if (resH) { resH.stop(); resH = null; } return; }
-    if (resH || !slots.result || !db.sound) return;
-    const wait = holdUntil - Date.now();
-    if (wait > 50) { resTimer = setTimeout(() => result(true), wait); return; }
-    resH = play('result', () => { resH = null; });
-  }
-  function stopAll() { want = false; clearTimeout(baseTimer); clearTimeout(resTimer); baseH = null; resH = null; [...live].forEach(h => h.stop()); }
-  return { load, base, result, shot, stopAll, has: n => !!slots[n], slots };
-})();
-document.addEventListener('pointerdown', () => Music.load(), { once: true });
-// 切到別的分頁、鎖屏就暫停，回來再接著播
-document.addEventListener('visibilitychange', () => {
-  if (!actx) return;
-  if (document.hidden) actx.suspend().catch(() => {}); else if (db.sound && audioBusy()) audioWake(0);   // 回來時有音樂在播才叫醒，其它等下次出聲
-});
-// 升級號角（原創）：G4 C5 E5 G5 上爬 → F5、A5 → C6 大和弦
-function lvupSfx(custom) {
-  if (custom && Music.shot('levelup')) return;               // 真的升級才放自訂音樂（復活等場合仍用合成號角）
-  [392, 523, 659, 784].forEach((f, i) => tone(f, .1, 'square', i * .07, .07));
-  tone(698, .1, 'square', .36, .08); tone(880, .12, 'square', .48, .08);
-  [1047, 784, 659].forEach((f, i) => tone(f, .95, 'square', .66, i ? .04 : .08));
-  tone(131, .3, 'triangle', 0, .14); tone(175, .25, 'triangle', .36, .14); tone(131, 1, 'triangle', .66, .16);
-}
-const SFX = {
-  hit: combo => hitSfx(combo, myTier()),
-  hurt: () => { tone(180, .25, 'sawtooth', 0, .1); tone(110, .3, 'sawtooth', .1, .1); },
-  win: () => { if (!Music.shot('win')) [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'square', i * .11)); },
-  lose: () => { if (!Music.shot('lose')) [392, 330, 262].forEach((f, i) => tone(f, .3, 'triangle', i * .2, .12)); },
-  ult: () => ultSfx(myTier()),
-  lvup: lvupSfx
-};
-
 /* ===== 題庫格式檢查 ===== */
 // 題目 id 沒指定時，用題目文字算出來；重新出題、順序改變，錯題紀錄都還對得上
 function normalize(raw) {
@@ -1433,7 +1130,7 @@ function normalize(raw) {
 
 /* ===== 儲存 ===== */
 const LS = 'beishu.v1';
-let db = { banks: {}, order: [], wrong: {}, last: {}, best: {}, exp: 0, kills: 0, sound: true, vol: 'l', mini: true, revN: 10, wlast: {}, day: null, wd: [], coins: 0, qwin: {}, qlv: {}, cool: {}, bseq: 0, cards: 0, revives: 0, stats: {}, seen: {}, played: {} };
+let db = { banks: {}, order: [], wrong: {}, last: {}, best: {}, exp: 0, kills: 0, mini: true, revN: 10, wlast: {}, day: null, wd: [], coins: 0, qwin: {}, qlv: {}, cool: {}, bseq: 0, cards: 0, revives: 0, stats: {}, seen: {}, played: {} };
 function load() {
   try { const s = localStorage.getItem(LS); if (s) db = Object.assign(db, JSON.parse(s)); } catch (e) {}
   migrate();
@@ -1660,19 +1357,26 @@ function markPlayed() {                                      // 單一題庫的�
   const bids = new Set(S.items.map(it => it.bid)); if (bids.size !== 1) return;
   (db.played || (db.played = {}))[[...bids][0]] = Date.now(); save();
 }
+// 題庫卡左邊的魔王：平常站著，今天還沒進去過（結冰）就在睡覺；同一張圖只轉一次 dataURL
+const FOE = new Map();
+function foeUrl(sub, asleep) {
+  const x = subOf(sub), cv = Boss3D.sprite(x.kind, x.c, asleep ? { pose: 'ko', eyes: 'blink', sleep: true } : {});
+  if (!FOE.has(cv)) FOE.set(cv, cv.toDataURL());
+  return FOE.get(cv);
+}
 function home() {
-  Boss3D.stop(); S = null; C = null; window.scrollTo(0, 0); setTheme(''); Music.base(true);
+  Boss3D.stop(); S = null; C = null; window.scrollTo(0, 0); setTheme('');
   const list = sortRecent(db.order.filter(id => db.banks[id]));
   const L = levelOf(db.exp);
   let h = `<div class="logo">${Sky.chipHtml()}
-      <button class="icon" data-act="syncView" aria-label="雲端紀錄">💾</button><button class="icon" data-act="toggleSound" aria-label="音量">${!db.sound ? '🔇' : db.vol === 's' ? '🔈' : db.vol === 'm' ? '🔉' : '🔊'}</button></div>
+      <button class="icon" data-act="syncView" aria-label="雲端紀錄">💾</button></div>
     ${Sky.html('home')}
-    <section class="panel me cmp" data-act="profile"${frAttr(L.lv)}><span class="go-prof">個人資料 ›</span>
+    <section class="panel me cmp on-land" data-act="profile"${frAttr(L.lv)}>${Sky.land()}
       <div class="lv"><img class="hero" src="${Hero.url(L.lv)}" alt="勇者貓"><div class="n">LV ${L.lv}</div></div>
       <div class="info">
-        <div class="ttl">${titleOf(L.lv)}</div>
+        <span class="go-prof">個人資料 ›</span><div class="ttl">${titleOf(L.lv)}</div>
         <div class="exp"><i style="width:${L.cur / L.need * 100}%"></i></div>
-        <div class="nums">EXP ${L.cur} / ${L.need}　擊敗 BOSS ${db.kills} 次</div>
+        <div class="nums">EXP ${L.cur} / ${L.need}<span>擊敗 BOSS ${db.kills} 次</span></div>
         <div class="coins" data-act="withdraw" role="button" aria-label="提領金幣">💰 ${db.coins || 0} 元</div>${db.cards ? `<div class="cards">✂️ 刪去卡 ×${db.cards}</div>` : ''}
       </div>
     </section>${syncTip()}`;
@@ -1726,23 +1430,19 @@ function home() {
     const nw = b.questions.filter(q => qLevel(id, q.id) === 1).length;   // 新題：任何模式都還沒答過（題目等級 1 級）
     const rb = runOf('boss', id), rw = runOf('wrong', id);
     h += `<section class="panel bank cp${frozen ? ' frozen' : thawed.has(id) && !iceBroke.has(id) ? ' thaw' : ''}" data-bid="${eid}" style="${subVars(b.subject)}">
-      <div class="band"><b>${esc(b.subject || '題庫')}</b></div>
+      <div class="foe"><img src="${foeUrl(b.subject, frozen)}" alt=""><span>${esc(b.subject || '題庫')}</span></div>
       <button class="icon more" data-act="bankMenu" data-id="${eid}" aria-label="更多">⋯</button>
       ${best ? `<div class="rankmark" aria-label="最佳評級">${esc(best)}</div>` : ''}
       <div class="body">
         <h2>${esc(b.title)}</h2>
-        <div class="meta">HP ${Math.min(b.questions.length, MAX_Q)}${b.questions.length > MAX_Q ? `（共 ${b.questions.length} 題）` : ''}　新題 <b>${nw}</b>　錯題 <b class="${w ? 'ng' : ''}">${w}</b>　平均 <b>${st && st.n ? Math.round(st.sum / st.n) : '—'}</b>　累積 <b>${dn}</b> 次</div>
+        <div class="meta">${frozen ? '<span class="ice">❄ 今天還沒來</span>' : ''}<span>共 ${b.questions.length} 題</span><span>新題 <b>${nw}</b></span><span>錯題 <b class="${w ? 'ng' : ''}">${w}</b></span>${st && st.n ? `<span>平均 <b>${Math.round(st.sum / st.n)}</b></span>` : ''}<span>累積 <b>${dn}</b> 次</span></div>
         ${lastBad(st) ? `<div class="lastbad">${lastBad(st)}</div>` : ''}
-        ${frozen ? '<div class="ice">今天還沒來過，快進去把牠融化！</div>' : ''}
-        <div class="grid">
-          ${rb ? `<button class="btn go" data-act="quiz" data-id="${eid}" data-mode="all" data-resume="1">⏸ 接續（${rb.pos}/${rb.n}）</button>
-          <button class="btn" data-act="quiz" data-id="${eid}" data-mode="all" data-fresh="1">重新開始</button>`
-          : `<button class="btn go span2" data-act="quiz" data-id="${eid}" data-mode="all">挑戰 BOSS（${x.boss}）</button>`}
-        </div>
-        <div class="grid three">
-          ${rw ? `<button class="btn" data-act="quiz" data-id="${eid}" data-mode="wrong" data-resume="1">⏸ 接續錯題<small>${rw.pos}/${rw.n}</small></button>`
-          : `<button class="btn" data-act="quiz" data-id="${eid}" data-mode="wrong" ${w ? '' : 'disabled'}>錯題再戰</button>`}
+        ${rb ? `<div class="acts two"><button class="btn go" data-act="quiz" data-id="${eid}" data-mode="all" data-resume="1">⏸ 接續（${rb.pos}/${rb.n}）</button>
+          <button class="btn" data-act="quiz" data-id="${eid}" data-mode="all" data-fresh="1">重新開始</button>` : `<div class="acts">
+          <button class="btn go" data-act="quiz" data-id="${eid}" data-mode="all" aria-label="挑戰 BOSS（${x.boss}）">挑戰 BOSS</button>`}
           <button class="btn" data-act="cards" data-id="${eid}">修練</button>
+          ${rw ? `<button class="btn" data-act="quiz" data-id="${eid}" data-mode="wrong" data-resume="1"><span>接續錯題<small>${rw.pos}/${rw.n}</small></span></button>`
+          : `<button class="btn" data-act="quiz" data-id="${eid}" data-mode="wrong" aria-label="錯題再戰" ${w ? '' : 'disabled'}>錯題</button>`}
           <button class="btn" data-act="review" data-id="${eid}" ${w ? '' : 'disabled'}>筆記</button>
         </div>
       </div>
@@ -1890,7 +1590,7 @@ function profile() {
       <div class="st-days">${days.join('')}</div><div class="st-games">${rows}</div>${hh.length >= 30 ? '<div class="sub">只留最近 30 場</div>' : ''}</div>`;
   };
   let h = `<header class="top"><button class="icon" data-act="home" aria-label="返回">‹</button><h1>個人資料</h1></header>
-    <section class="panel me"${frAttr(L.lv)}>
+    <section class="panel me cmp on-land"${frAttr(L.lv)}>${Sky.land()}
       <div class="lv"><img class="hero" src="${Hero.url(L.lv)}" alt="勇者貓"><div class="n">LV ${L.lv}</div></div>
       <div class="info">
         <div class="ttl">${titleOf(L.lv)}</div>
@@ -2211,11 +1911,29 @@ const Sky = (() => {
   }
   const chip = () => { const w = cur(), se = SEA[season()]; return `${se[1]} ${se[0]}${w ? `　${WX[w.k][1]} ${WX[w.k][0]}${w.t != null ? ` ${Math.round(w.t)}°C` : ''}` : ''}`; };
   const chipHtml = () => `<div class="wxchip">${chip()}</div>`;
+  // 勇者卡背景：當季的點陣風景（天空、遠山、樹、地面），晚上換深一點的天空
+  const LAND = { sp: ['#CDEBFA', '#F7C6DA', '#F29DBF', '#8FCF7A', '#6FB55F'], su: ['#A9E3F7', '#8ED6B4', '#4FAE7B', '#7CCB5E', '#58A845'],
+    au: ['#FBE3B8', '#EDB98A', '#D9713B', '#D9A45B', '#B9813E'], wi: ['#CFE6FA', '#E9F3FD', '#5E93A8', '#FFFFFF', '#BAD5EC'] };
+  function land() {
+    const se = season(), [sky, far, tree, gr, edge] = LAND[se], r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+    let t = r(0, 0, 200, 50, isNight() ? '#8FA6DC' : sky);
+    if (isNight()) t += [[8, 5], [31, 9], [52, 4], [77, 8], [98, 3], [131, 7], [160, 4], [188, 9]].map(([x, y]) => r(x, y, 1, 1, '#fff')).join('');
+    [[18, 20], [66, 26], [120, 22], [172, 27]].forEach(([cx, h]) => { for (let i = 0; i < h; i += 2) t += r(cx - i - 2, 42 - h + i, i * 2 + 4, 2, far); });
+    [4, 38, 84, 110, 146, 182].forEach(x => { t += r(x + 3, 36, 2, 6, '#7A5A44'); [[2, 24], [1, 28], [0, 32]].forEach(([d, y]) => { t += r(x + d, y, 8 - d * 2, 4, tree) + (se === 'wi' ? r(x + d, y, 8 - d * 2, 1, '#fff') : ''); }); });
+    t += r(0, 41, 200, 9, gr) + r(0, 41, 200, 1, edge) + [9, 27, 48, 71, 95, 127, 155, 178].map((x, i) => r(x, 44 + i % 3, 3, 1, edge)).join('');
+    return `<div class="land" aria-hidden="true"><svg viewBox="0 0 200 50" preserveAspectRatio="xMinYMax slice">${t}</svg></div>`;
+  }
+  // 頁面底色跟著季節（CSS 的 html[data-sea]），手機瀏覽器上緣的顏色一起換
+  function tint() {
+    const el = document.documentElement; el.dataset.sea = season();
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(el).getPropertyValue('--bg').trim();
+  }
   function refresh() {                                       // 天氣抓到後，把畫面上現有的換成新的
     document.querySelectorAll('.sky').forEach(el => { el.outerHTML = html(el.dataset.sky); });
     document.querySelectorAll('.wxchip').forEach(el => { el.textContent = chip(); });
   }
   function load() {
+    tint();
     try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && c.k) { wx = c; if (Date.now() - c.at < 30 * 60 * 1000) return; } } catch (e) { }
     fetch(WX_URL).then(r => r.ok ? r.json() : Promise.reject()).then(j => {
       const c = j.current; if (!c) return;
@@ -2231,7 +1949,7 @@ const Sky = (() => {
       sunny: !!w && w.k === 'clear' && !isNight() && (se === 'su' || (w.t != null && w.t >= 28)) };       // 大太陽：晴天白天，夏天或氣溫 28°C 以上 → 墨鏡戴到眼睛上
   };
   const outfitKey = () => { const o = outfit(); return o.se + (o.rain ? 'r' : '') + (o.sunny ? 's' : ''); };
-  return { html, chipHtml, load, outfit, outfitKey };
+  return { html, chipHtml, land, load, outfit, outfitKey };
 })();
 
 /* ===== 魔王背景：依科目（kind）換場景，96x56 的方塊拼成，貼在 3D 舞台後面 ===== */
@@ -3176,7 +2894,6 @@ function startQuiz(refs, opt) {
 // 把 S 搬上戰場：新開的（startQuiz）和接續的（resumeRun）共用
 function launch() {
   SET.all = toRefs(S.items);
-  Music.base(false); if (!(S.sub === '錯題' && Music.shot('revenge'))) Music.shot('enter');                    // 進戰鬥：基地音樂停，播進入關卡的音
   setTheme(S.look);
   const x = subOf(S.look), stage = document.createElement('div');
   stage.className = 'panel stage';
@@ -3315,7 +3032,7 @@ function useCut(btn) {
   opts[k].classList.add('cut'); opts[k].disabled = true;
   db.cards--; save();
   btn.disabled = true; btn.textContent = '✂️ 已刪去一個選項';
-  SFX.hit && SFX.hit(1);
+  
   saveRun();
 }
 function pick(k) {
@@ -3353,24 +3070,24 @@ function pick(k) {
       const cb = noCoin ? 0 : COMBO_COIN;                     // 連對 3 題 +3 元，再從 1 開始算（不給金幣的題庫沒有）
       if (cb) { db.coins += cb; S.coins += cb; save(); }
       say = `必殺技「${ultName}」命中！` + (final ? '' : '　BOSS 累得直喘氣…') + `　🔥 連對獎勵 EXP +${bonus}` + (cb ? `、💰 +${cb} 元` : '');
-      showCutin(ultName); SFX.ult(); vibrate([80, 40, 160]);
+      showCutin(ultName);  vibrate([80, 40, 160]);
     } else {
-      say = `${TIER_HIT[tier]}！${w[1]}`; showFx(w[0], w[1], true); SFX.hit(S.combo); vibrate(move === 'hit2' ? [30, 30, 50] : 30);
+      say = `${TIER_HIT[tier]}！${w[1]}`; showFx(w[0], w[1], true);  vibrate(move === 'hit2' ? [30, 30, 50] : 30);
     }
     if (final) S.bossHp = 0;
     const koMs = Boss3D[move](final, tier);
     stageFx(move, move === 'ult' ? 700 : 120);                 // 魔王外框跟著動（小招彈一下、二連擊更大、大招浮誇）
     if (!final) Boss3D.setAngry(S.bossHp / S.n <= .25);
-    if (final) setTimeout(() => { showFx('K.O.!', 'BOSS 被擊倒了！', true); SFX.win(); }, koMs || (move === 'ult' ? 1500 : 650));
+    if (final) setTimeout(() => { showFx('K.O.!', 'BOSS 被擊倒了！', true);  }, koMs || (move === 'ult' ? 1500 : 650));
   } else {
     S.wrong.push({ b: it.bid, q: it.q.id }); S.combo = 0;                   // 答錯只斷連擊，不扣命
     const atk = Boss3D.attack() || pickOne(CAT_ATTACKS);
     say = `被「${atk.name}」打中了！` + `　正解是 ${LETTER[right]}`;
-    showFx(atk.hiss ? 'HISS!' : pickOne(['OUCH!', 'ARGH!', 'MEOW!']), atk.name + '！', false); SFX.hurt(); vibrate([60, 40, 60]);
+    showFx(atk.hiss ? 'HISS!' : pickOne(['OUCH!', 'ARGH!', 'MEOW!']), atk.name + '！', false);  vibrate([60, 40, 60]);
     if (atk.claw) setTimeout(showClaw, 220);
     if (S.hp > 0 && S.i === S.items.length - 1) {          // 撐到最後一題還活著＝勝利，補上最後一擊
       S.bossHp = 0;
-      setTimeout(() => { Boss3D.hit1(true); showFx('K.O.!', '撐到最後，BOSS 倒下了！', true); SFX.win(); }, 900);
+      setTimeout(() => { Boss3D.hit1(true); showFx('K.O.!', '撐到最後，BOSS 倒下了！', true);  }, 900);
     }
     const fl = document.getElementById('flash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
     app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake');
@@ -3481,8 +3198,6 @@ function result() {
   SET.retry = { refs: S.pool, title: S.title, boss: S.boss, sub: S.sub, recordBid: S.recordBid };
   S = null;
   window.scrollTo(0, 0);
-  if (!win) setTimeout(SFX.lose, 200);
-  setTimeout(() => Music.result(true), 300);                // 結算音樂（等 lose 的 shot 設好 hold 之後才排隊）
   if (up) setTimeout(() => showLevelUp(up), 1100);
   setTimeout(autoSync, up ? 2500 : 500);
 }
@@ -3493,7 +3208,7 @@ function showLevelUp(before) {
   box.querySelector('.rw').innerHTML = lvRewards.length ? '升級獎勵<br>' + lvRewards.map(esc).join('<br>') : '';
   box.querySelector('.unlock').innerHTML = before && tierOf(before) < t
     ? `新招式解鎖！<br>攻擊：${TIER_HIT[t]}<br>大招：${TIER_ULT[t]}` : '';
-  box.classList.add('show'); SFX.lvup(true); vibrate([40, 30, 40, 30, 80]);
+  box.classList.add('show');  vibrate([40, 30, 40, 30, 80]);
 }
 
 /* ===== 金幣提領：點金幣 → 確認 → 金幣歸零，記下這次提領多少 ===== */
@@ -3514,7 +3229,7 @@ function withdrawDo() {
   db.wd.push({ at: Date.now(), n }); db.coins = 0; save();
   document.querySelectorAll('.coins').forEach(el => { el.textContent = '💰 0 元'; });
   document.getElementById('wdm').classList.remove('show');
-  toast(`已提領 ${n} 元，金幣歸零`); SFX.hit && SFX.hit(1); vibrate([40, 30, 80]);
+  toast(`已提領 ${n} 元，金幣歸零`);  vibrate([40, 30, 80]);
   setTimeout(autoSync, 500);
 }
 document.getElementById('wdm').addEventListener('click', e => {
@@ -3746,14 +3461,6 @@ const ACT = {
   home, importView, doImport,
   copyPrompt: () => copyText(PROMPT),
   loadSample: () => { addBank(normalize(SAMPLE)); home(); toast('已加入示範題庫'); },
-  // 點一下換一檔：大 → 中 → 小 → 靜音 → 大
-  toggleSound: () => {
-    const cur = !db.sound ? 'off' : (db.vol || 'l'), nx = { l: 'm', m: 's', s: 'off', off: 'l' }[cur];
-    if (nx === 'off') db.sound = false; else { db.sound = true; db.vol = nx; }
-    save(); if (!db.sound) Music.stopAll();
-    home(); toast(nx === 'off' ? '音效：關' : '音量：' + { l: '大', m: '中', s: '小' }[nx]);
-    if (db.sound) SFX.hit(1);
-  },
   // 小魔王（畫面上晃的小貓）開關：存在這台裝置，不進雲端紀錄
   toggleMini: () => {
     db.mini = db.mini === false; save(); Mini.refresh();
@@ -3776,7 +3483,7 @@ const ACT = {
   next,
   quitQuiz: () => {                                            // 撤退：進度留著，回基地可以接續（一題都還沒碰就直接丟掉）
     let kept = false;
-    if (S) { Music.shot('exit'); markPlayed(); const it = S.items[S.i]; kept = S.i > 0 || S.answered || it.hinted || it.cut != null; kept ? saveRun() : clearRun(); }
+    if (S) { markPlayed(); const it = S.items[S.i]; kept = S.i > 0 || S.answered || it.hinted || it.cut != null; kept ? saveRun() : clearRun(); }
     S = null; home(); if (kept) toast('進度已保留，回基地可以接續'); setTimeout(autoSync, 500);
   },
   resumeRun: () => resumeRun(),
@@ -3838,7 +3545,7 @@ const ACT = {
 };
 app.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
-  const fn = ACT[el.dataset.act]; if (fn) { Music.result(false); fn(el.dataset, el, e); }   // 戰果頁按任何按鈕（跳去哪都一樣）結算音樂就停
+  const fn = ACT[el.dataset.act]; if (fn) fn(el.dataset, el, e);
 });
 document.getElementById('zoom').querySelector('.x').addEventListener('click', () => document.getElementById('zoom').classList.remove('show'));
 document.getElementById('lvup').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target.id === 'lvup') e.currentTarget.classList.remove('show'); });
@@ -3857,11 +3564,6 @@ const Ice = (() => {
   const ENTER = { quiz: 1, cards: 1, review: 1 };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const NS = 'http://www.w3.org/2000/svg';
-  function sfx() {
-    noise(.07, 0, .22, 9000, 2500); tone(3400, .04, 'square', 0, .025);                    // 喀：裂開
-    noise(.4, .17, .12, 7000, 900);                                                        // 嘩啦：碎掉
-    [2637, 3520, 3136, 4186, 2794, 3729].forEach((f, i) => tone(f, rnd(.08, .2), 'sine', .2 + i * .05 + rnd(0, .02), .03));   // 冰塊叮叮
-  }
   function crackPath(cx, cy, a, R) {                            // 從敲擊點往外的鋸齒裂痕
     let d = `M${cx.toFixed(1)} ${cy.toFixed(1)}`, n = 5;
     for (let k = 1; k <= n; k++) { const r = R * k / n, j = k < n ? rnd(-.09, .09) : 0; d += ` L${(cx + Math.cos(a + j) * r).toFixed(1)} ${(cy + Math.sin(a + j) * r).toFixed(1)}`; }
@@ -3886,7 +3588,7 @@ const Ice = (() => {
       p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 150, easing: 'ease-out', fill: 'forwards' });
     }));
     card.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(0)' }], { duration: 160 });
-    sfx(); vibrate([12, 40, 28]);
+    vibrate([12, 40, 28]);
     // 2. 碎掉：冰層換成一片片碎冰往外噴、往下掉；冰柱整排掉下去
     setTimeout(() => {
       card.classList.remove('frozen'); card.classList.add('broken');
