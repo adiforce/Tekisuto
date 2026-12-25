@@ -2613,11 +2613,15 @@ const Boss3D = (() => {
     if (window.THREE) { T = window.THREE; return Promise.resolve(true); }
     if (loading) return loading;
     loading = new Promise(res => {
-      const s = document.createElement('script'); s.crossOrigin = 'anonymous';
-      s.src = CDN; s.async = true;
-      s.onload = () => { T = window.THREE || null; res(!!T); };
-      s.onerror = () => { loading = null; res(false); };
-      document.head.appendChild(s);
+      // 先用 crossOrigin 載（這樣 sw.js 才存得起來給離線用），失敗就退回一般載法再試一次
+      const add = cors => {
+        const s = document.createElement('script'); if (cors) s.crossOrigin = 'anonymous';
+        s.src = CDN; s.async = true;
+        s.onload = () => { T = window.THREE || null; res(!!T); };
+        s.onerror = () => { s.remove(); if (cors) add(false); else { loading = null; res(false); } };
+        document.head.appendChild(s);
+      };
+      add(true);
       setTimeout(() => res(!!window.THREE), 10000);
     });
     return loading;
