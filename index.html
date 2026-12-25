@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" crossorigin>
 <style>
 :root{
   color-scheme: light;
@@ -122,6 +122,18 @@ header.top h1{margin:0;flex:1;font-size:18px;font-weight:900;white-space:nowrap;
 .prof-sum div{border:var(--bd);background:var(--paper);padding:8px 4px;text-align:center}
 .prof-sum b{display:block;font-family:var(--display);font-size:32px;line-height:1.1}
 .prof-sum small{font-size:12px;font-weight:900}
+.rp-who{margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px}
+.rp-who .chip[aria-pressed="true"]{background:var(--line);color:#fff}
+.rp-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;padding-top:12px;text-align:center;font-size:12px;font-weight:700;color:var(--sub)}
+.rp-bars em{display:block;font:normal 20px/1 var(--display);color:var(--ink);margin-bottom:3px}
+.rp-bars i{display:block;margin:0 auto 5px;width:70%;background:#D5DCEC}
+.rp-bars .on i{background:#2FA36B;box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
+.rp-bank{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px dashed var(--soft)}
+.rp-bank:last-of-type{border-bottom:0}
+.rp-bank>div{flex:1;min-width:0}.rp-bank b{display:block;font-size:16px;line-height:1.4}.rp-bank small{font-size:14px;color:var(--hurt);font-weight:700}
+.rp-tag{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:8px;font-size:13px;color:var(--sub)}
+#rp .rv-a{margin-left:0;padding-left:0}
+.rp-tag b{background:var(--hurt);color:#fff;padding:1px 8px}.rp-tag .ng{color:var(--hurt);font-weight:700}
 .st-row{padding:12px 0;border-bottom:2px dashed var(--soft)}
 .st-row:last-child{border-bottom:0}
 .st-row b{font-size:16px;font-weight:900;line-height:1.4}
@@ -1223,7 +1235,7 @@ function normalize(raw) {
 
 /* ===== 儲存 ===== */
 const LS = 'beishu.v1';
-let db = { banks: {}, order: [], wrong: {}, last: {}, best: {}, exp: 0, kills: 0, mini: true, revN: 10, wlast: {}, day: null, wd: [], coins: 0, qwin: {}, qlv: {}, cool: {}, bseq: 0, cards: 0, revives: 0, stats: {}, seen: {}, played: {} };
+let db = { banks: {}, order: [], wrong: {}, last: {}, best: {}, exp: 0, kills: 0, mini: true, revN: 10, wlast: {}, miss: {}, day: null, wd: [], coins: 0, qwin: {}, qlv: {}, cool: {}, bseq: 0, cards: 0, revives: 0, stats: {}, seen: {}, played: {} };
 function load() {
   try { const s = localStorage.getItem(LS); if (s) db = Object.assign(db, JSON.parse(s)); } catch (e) {}
   migrate();
@@ -1258,6 +1270,11 @@ function markWrong(bid, qid, isWrong) {
   if (!db.wlast) db.wlast = {};
   if (isWrong) db.wlast[bid + '|' + qid] = Date.now(); else delete db.wlast[bid + '|' + qid];   // 復仇戰優先抽最久沒碰的題目
   save();
+}
+// 每題總共錯過幾次，弱點報告用：db.miss['題庫id|題目id'] = [次數, 最近一次時間]（2026-12-25 開始記，會進雲端；答對了也不歸零）
+function addMiss(bid, qid) {
+  if (!db.miss) db.miss = {};
+  const k = bid + '|' + qid, m = db.miss[k]; db.miss[k] = [(m ? m[0] : 0) + 1, Date.now()]; save();
 }
 // 今天消滅了幾題、今天領過哪幾級的降級獎勵（跨日自動歸零）
 const dayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -1314,6 +1331,16 @@ function remapIds(bid) {
       const nk = pre + to, o = db.qlv[nk];
       if (!o || (o[1] || 0) < (db.qlv[k][1] || 0)) db.qlv[nk] = db.qlv[k];
       delete db.qlv[k]; changed = true;
+    }
+  }
+  if (db.miss) {                                                             // 錯過幾次：新舊 id 加起來
+    const pre = bid + '|';
+    for (const k of Object.keys(db.miss)) {
+      if (!k.startsWith(pre)) continue;
+      const q = k.slice(pre.length), to = mv(q);
+      if (to === q) continue;
+      const nk = pre + to, o = db.miss[nk] || [0, 0], m = db.miss[k];
+      db.miss[nk] = [o[0] + m[0], Math.max(o[1], m[1])]; delete db.miss[k]; changed = true;
     }
   }
   return changed;
@@ -1679,6 +1706,7 @@ function profile() {
   };
   let h = `<header class="top"><button class="icon" data-act="home" aria-label="返回">‹</button><h1>個人資料</h1></header>
     ${heroCard(L.lv, { title: titleOf(L.lv), body: heroBody(L, `總經驗 ${db.exp}`) })}
+    <button class="btn wide gal-btn" data-act="report">📋 弱點報告</button>
     <button class="btn wide gal-btn" data-act="gallery">📖 稱號與造型圖鑑</button>
     <button class="btn wide gal-btn" data-act="toggleMini" aria-pressed="${db.mini !== false}">${db.mini === false ? '💤 小魔王：休息中（點一下請牠出來）' : '🐾 小魔王：出來晃中（點一下請牠休息）'}</button>
     <div class="prof-sum">
@@ -1709,7 +1737,7 @@ function profile() {
 
 /* ===== 雲端紀錄：進度存到 Google 試算表（Apps Script），題庫不存，匯入時從 GitHub 抓 ===== */
 const SYNC_URL = 'https://script.google.com/macros/s/AKfycbwFXemiamsVHKCFKHBcBw923EWK5I6juwYzz0tywW1McYuaD2WpKSueoR5RybEioYCo/exec';
-const PROG = ['order', 'wrong', 'last', 'best', 'exp', 'kills', 'coins', 'qwin', 'qlv', 'cards', 'revives', 'stats', 'wd'];
+const PROG = ['order', 'wrong', 'last', 'best', 'exp', 'kills', 'coins', 'qwin', 'qlv', 'miss', 'cards', 'revives', 'stats', 'wd'];
 const SYNC_NAME = 'beishu.syncName', SYNC_BAK = 'beishu.v1.bak';
 // 還沒設定過雲端紀錄（沒存過、也沒匯入過）時，首頁和戰果頁顯示的提醒，點了進 💾 頁
 const syncTip = () => SYNC_URL && !localStorage.getItem(SYNC_NAME) ? '<button class="sync-tip" data-act="syncView">☁️ 還沒設定雲端紀錄 → 點這裡設定</button>' : '';
@@ -1820,6 +1848,11 @@ function mergeProg(L, B, C) {
   ids(g(L, 'qlv'), g(C, 'qlv')).forEach(k => {
     const l = g(L, 'qlv')[k], c = g(C, 'qlv')[k];
     out.qlv[k] = !c || (l && (l[1] || 0) >= (c[1] || 0)) ? l : c;
+  });
+  out.miss = {};                                                             // 錯過幾次：雲端＋這台新增的；雲端沒有（被舊版網頁寫掉）時至少保留這台的
+  ids(g(L, 'miss'), g(C, 'miss')).forEach(k => {
+    const l = g(L, 'miss')[k] || [0, 0], c = g(C, 'miss')[k] || [0, 0], b = B && g(B, 'miss')[k] || [0, 0];
+    out.miss[k] = [Math.max(l[0], add(l[0], b[0], c[0])), Math.max(l[1], c[1])];
   });
   out.stats = {};
   ids(g(L, 'stats'), g(C, 'stats')).forEach(id => {
@@ -2321,7 +2354,7 @@ const Boss3D = (() => {
     if (window.THREE) { T = window.THREE; return Promise.resolve(true); }
     if (loading) return loading;
     loading = new Promise(res => {
-      const s = document.createElement('script');
+      const s = document.createElement('script'); s.crossOrigin = 'anonymous';
       s.src = CDN; s.async = true;
       s.onload = () => { T = window.THREE || null; res(!!T); };
       s.onerror = () => { loading = null; res(false); };
@@ -2782,7 +2815,7 @@ const Boss3D = (() => {
     return (SPR[key] = cv);
   }
 
-  return {
+  return { CDN,
     load, start, stop, resize, sprite,
     available: () => !!T,
     running: () => !!R,
@@ -3066,6 +3099,7 @@ function pick(k) {
   const noCoin = bankNoCoin(it.bid);                                // 不給金幣的題庫：答對沒有金幣（經驗、復仇消滅數照算）
   if (ok && wrongSet(it.bid).has(it.q.id)) dayStat().cleared++;                 // 原本是錯題、這次答對＝消滅一題（每個科目都算）
   markWrong(it.bid, it.q.id, !ok);
+  if (!ok) addMiss(it.bid, it.q.id);
   let say, gain = -1;
   if (ok) {
     if (it.hinted) { gain = noCoin ? -1 : -2; S.combo = 0; }                 // 看過提示：不給金幣、combo 從這題重新算
@@ -3250,6 +3284,82 @@ document.getElementById('wdm').addEventListener('click', e => {
   if (e.target.id === 'wdm' || (t && t.dataset.wd === 'no')) document.getElementById('wdm').classList.remove('show');
   else if (t && t.dataset.wd === 'ok') withdrawDo();
 });
+
+/* ===== 弱點報告：近 7 天練習量、常錯題、該複習的題庫。可以看這台的，也可以直接看雲端上某個人的（只讀，不會動到這台的進度） ===== */
+const RP = { who: '', prog: null, list: null, refs: [], busy: false };
+function reportData(p) {
+  const DAY = 864e5, t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const bank = id => db.banks[id] || ((ghCache || []).find(x => x.bank && x.bank.id === id) || {}).bank;
+  const games = []; Object.keys(p.stats || {}).forEach(id => ((p.stats[id] || {}).h || []).forEach(x => games.push(Object.assign({ id }, x))));
+  const span = (a, b) => games.filter(x => x.at >= +t0 - a * DAY && x.at < +t0 - b * DAY);
+  const sum = g => { const f = g.filter(x => x.r !== 'q'), q = g.reduce((a, x) => a + (x.r === 'q' ? x.a : x.n), 0), c = g.reduce((a, x) => a + x.c, 0); return { n: f.length, q, pct: q ? Math.round(c / q * 100) : null, days: new Set(g.map(x => new Date(x.at).toDateString())).size }; };
+  const days = [6, 5, 4, 3, 2, 1, 0].map(i => ({ i, d: new Date(+t0 - i * DAY), n: span(i, i - 1).length }));
+  // 常錯題：錯 2 次以上，或現在還在錯題清單裡；錯越多次越前面，還沒答對的優先
+  const qs = [], seen = new Set(), push = (bid, qid) => {
+    const k = bid + '|' + qid, b = bank(bid); if (seen.has(k) || !b || !(p.order || []).includes(bid)) return; seen.add(k);
+    const q = b.questions.find(x => x.id === qid); if (!q) return;
+    const m = (p.miss || {})[k] || [0, 0], still = ((p.wrong || {})[bid] || []).includes(qid);
+    if (m[0] >= 2 || still) qs.push({ bid, qid, q, b, n: Math.max(m[0], 1), at: m[1] || ((p.qlv || {})[k] || [])[1] || 0, still });
+  };
+  Object.keys(p.miss || {}).forEach(k => { const i = k.indexOf('|'); push(k.slice(0, i), k.slice(i + 1)); });
+  Object.keys(p.wrong || {}).forEach(bid => (p.wrong[bid] || []).forEach(q => push(bid, q)));
+  qs.sort((a, b) => b.n - a.n || b.still - a.still || b.at - a.at);
+  // 該複習：錯題佔比、最近分數低、太久沒碰，三項加起來排序
+  const banks = (p.order || []).map(id => {
+    const b = bank(id), st = (p.stats || {})[id]; if (!b || !st || !(st.lat || st.at)) return null;
+    const w = ((p.wrong || {})[id] || []).length, ago = Math.round((+t0 - new Date(st.lat || st.at).setHours(0, 0, 0, 0)) / DAY), last = st.n ? st.last : null;
+    const why = [];
+    if (w) why.push(`還有 ${w} 題錯題`); if (last != null && last < 70) why.push(`最近只有 ${last} 分`); if (ago >= 7) why.push(`${ago} 天沒碰`);
+    return why.length ? { id, b, why, s: w / b.questions.length * 100 + (last == null ? 0 : Math.max(0, 70 - last)) + Math.min(ago, 30) } : null;
+  }).filter(Boolean).sort((a, b) => b.s - a.s);
+  const fresh = (p.order || []).filter(id => bank(id) && !((p.stats || {})[id] || {}).lat && !((p.stats || {})[id] || {}).at).length;
+  const lost = (p.order || []).filter(id => !bank(id)).length;
+  return { now: sum(span(6, -1)), prev: sum(span(13, 6)), days, qs, banks, fresh, lost };
+}
+function report() {
+  Boss3D.stop(); window.scrollTo(0, 0); setTheme('');
+  RP.who = ''; RP.prog = null; RP.list = null; RP.busy = false; renderReport();
+  if (SYNC_URL) syncGet({ action: 'list' }).then(j => { RP.list = (j.list || []).map(x => x.name); if (document.getElementById('rp')) renderReport(); }).catch(() => {});
+}
+async function reportWho(who) {
+  if (RP.busy) return;
+  RP.who = who || ''; RP.prog = null;
+  if (!who) { renderReport(); return; }
+  RP.busy = true; renderReport();
+  try {
+    const p = JSON.parse((await syncGet({ action: 'load', name: who })).data);
+    if ((p.order || []).some(id => !db.banks[id]) && !ghCache) await ghFetch().catch(() => {});   // 這台沒有的題庫，從 GitHub 找題目文字
+    RP.prog = p;
+  } catch (e) { RP.who = ''; toast(e instanceof SyntaxError ? '紀錄格式錯誤' : netMsg(e)); }
+  RP.busy = false; if (document.getElementById('rp')) renderReport();
+}
+function renderReport() {
+  const chip = (who, t) => `<button class="chip" data-act="reportWho" data-who="${esc(who)}" aria-pressed="${RP.who === who}">${esc(t)}</button>`;
+  let h = `<header class="top"><button class="icon" data-act="profile" aria-label="返回">‹</button><h1>弱點報告</h1></header><div id="rp">
+    ${RP.list && RP.list.length ? `<div class="chips rp-who">${chip('', '這台裝置')}${RP.list.map(n => chip(n, '☁️ ' + n)).join('')}</div>` : ''}`;
+  if (RP.busy) { app.innerHTML = h + '<p class="sub">讀取中…</p></div>'; return; }
+  const p = RP.who ? RP.prog : db, R = reportData(p), a = R.now, b = R.prev, TOP = 10;
+  const diff = (x, y, u) => x == null || y == null ? '' : x === y ? '和上週一樣' : `比上週${x > y ? '多' : '少'} ${Math.abs(x - y)}${u}`;
+  const max = Math.max(1, ...R.days.map(d => d.n));
+  h += `<div class="sec-h"><h2>這 7 天</h2></div>
+    <div class="prof-sum">
+      <div><b>${a.n}</b><small>打完場數</small></div>
+      <div><b>${a.pct == null ? '—' : a.pct + '%'}</b><small>答對率</small></div>
+      <div><b>${a.days}</b><small>有練的天數</small></div>
+    </div>
+    <div class="panel box"><div class="rp-bars">${R.days.map(d => `<span class="${d.n ? 'on' : ''}"><em>${d.n || ''}</em><i style="height:${Math.round(d.n / max * 56) + 3}px"></i>${d.i === 0 ? '今天' : '日一二三四五六'[d.d.getDay()]}</span>`).join('')}</div>
+      <p class="sub">${b.n || a.n ? `場數${diff(a.n, b.n, ' 場')}${a.pct != null && b.pct != null ? `，答對率${a.pct === b.pct ? '持平' : (a.pct > b.pct ? '進步 ' : '退步 ') + Math.abs(a.pct - b.pct) + '%'}` : ''}。只算「挑戰 BOSS」。` : '這兩週還沒有打過「挑戰 BOSS」。'}</p></div>
+    <div class="sec-h"><h2>該複習的題庫</h2></div><div class="panel box">`;
+  h += R.banks.slice(0, 5).map(x => `<div class="rp-bank" style="${subVars(x.b.subject)}"><div><b>${esc(x.b.title)}</b><small>${x.why.join('，')}</small></div>${RP.who || !db.banks[x.id] ? '' : `<button class="btn sm go" data-act="quiz" data-id="${esc(x.id)}" data-mode="all">挑戰</button>`}</div>`).join('') || '<p class="sub">目前沒有特別需要補的。</p>';
+  h += `${R.fresh ? `<p class="sub">另外有 ${R.fresh} 份題庫還沒打過。</p>` : ''}${R.lost ? `<p class="sub">有 ${R.lost} 份題庫這台讀不到，沒有算進來。</p>` : ''}</div>
+    <div class="sec-h"><h2>最常錯的題目</h2></div>`;
+  const top = R.qs.slice(0, TOP); RP.refs = top.map(x => ({ b: x.bid, q: x.qid }));
+  h += top.length ? `<p class="sub">錯幾次從 2026/12/25 開始累計，之前的錯題先算 1 次。${R.qs.length > TOP ? `共 ${R.qs.length} 題，列出前 ${TOP} 題。` : ''}</p>` +
+    top.map(x => `<article class="panel rv" style="${subVars(x.b.subject)}"><div class="rp-tag"><b>錯 ${x.n} 次</b><span class="${x.still ? 'ng' : ''}">${x.still ? '還沒答對' : '後來答對了'}</span><span>${esc(x.b.title)}</span></div>
+      <div class="rv-q"><span>${fmt(x.q.q)}</span></div><div class="rv-a">✔ <mark>${fmt(x.q.options[x.q.answer])}</mark></div></article>`).join('') +
+    (RP.who ? '' : '<button class="btn go wide" data-act="reportQuiz">再戰這幾題</button>') : '<div class="empty"><p class="big">沒有錯題！</p></div>';
+  app.innerHTML = h + '</div>';
+}
 
 /* ===== 稱號與造型圖鑑：每個稱號的貓造型、每 5 級一款的外框，沒達到的先蓋黑影 ===== */
 function gallery() {
@@ -3478,6 +3588,9 @@ const ACT = {
   cards: d => cards(enter(d.id, refsOf(d.id))),
   review: d => review(enter(d.id, refsOf(d.id, 'wrong')), bankOf(d.id).title),
   gallery: () => gallery(),
+  report: () => report(),
+  reportWho: d => reportWho(d.who),
+  reportQuiz: () => startQuiz(RP.refs, { title: '常錯題', boss: REVENGE.boss, sub: REVENGE.sub }),
   withdraw: () => withdrawOpen(),
   stToggle: d => { stOpen.has(d.id) ? stOpen.delete(d.id) : stOpen.add(d.id); const y = window.scrollY; profile(); window.scrollTo(0, y); },
   toggleRev: () => { revOpen = !revOpen; const y = window.scrollY; home(); window.scrollTo(0, y); },
@@ -3850,6 +3963,16 @@ if (bankUrl) {
       setTimeout(() => ACT.jumpBank({ id: b.id }), 300);                         // 捲到這份題庫
     })
     .catch(() => toast('題庫載入失敗，請確認檔案路徑'));
+}
+/* ===== 離線：sw.js 負責把網頁、題庫、附圖、字型、three.js 存在裝置裡（規則寫在 sw.js 開頭） ===== */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const warm = () => navigator.serviceWorker.ready.then(reg => {
+    const list = new Set([Boss3D.CDN, 'banks/index.json', 'icon-192.png', 'apple-touch-icon.png']);
+    performance.getEntriesByType('resource').forEach(x => { if (!/script\.google|open-meteo/.test(x.name)) list.add(x.name); });
+    Object.values(db.banks).forEach(b => b.questions.forEach(q => { if (q.image) list.add(q.image); }));
+    if (reg.active) reg.active.postMessage({ warm: [...list] });
+  }).catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => setTimeout(warm, 4000)).catch(() => {});
 }
 /* ===== 自動更新：每 5 分鐘（和切回來時）讀 banks/index.json，題庫有新增或更新就跳出提示條；戰鬥中、草稿紙開著先不跳。（index.html 換版提示已拿掉：常常沒換版也亂跳（疑似 GitHub Pages 各節點 ETag 不一致）） ===== */
 (function () {
